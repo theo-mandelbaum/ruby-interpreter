@@ -1,4 +1,4 @@
-Primitive
+module Primitive
     class Int
         attr_accessor :value
 
@@ -41,7 +41,7 @@ Primitive
     end
 end
 
-Operation
+module Operation
     class Add
         attr_accessor :left_node, :right_node
 
@@ -64,7 +64,72 @@ Operation
         end
 
         def visit(visitor)
-            visitor.visit_add(self)
+            visitor.visit_subtract(self)
+        end
+    end
+
+    class Multiply
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_multiply(self)
+        end
+    end
+
+    class Divide
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_divide(self)
+        end
+    end
+
+    class Modulo
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_mod(self)
+        end
+    end
+
+    class Exponent
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_exp(self)
+        end
+    end
+
+    class Negation
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_neg(self)
         end
     end
 end
