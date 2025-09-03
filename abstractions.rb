@@ -144,7 +144,7 @@ module Logical
         end
 
         def visit(visitor)
-            visitor.visit_and(self)
+            visitor.visit_log_and(self)
         end
     end
 
@@ -157,7 +157,7 @@ module Logical
         end
 
         def visit(visitor)
-            visitor.visit_or(self)
+            visitor.visit_log_or(self)
         end
     end
 
@@ -170,56 +170,196 @@ module Logical
         end
 
         def visit(visitor)
-            visitor.visit_not(self)
+            visitor.visit_log_not(self)
         end
     end
 end
 
 module Bitwise
     class And
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_bit_and(self)
+        end
     end
 
     class Or
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_bit_or(self)
+        end
     end
 
     class Xor
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_xor(self)
+        end
     end
 
     class Not
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_bit_not(self)
+        end
     end
 
     class Left_shift
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_left_shift(self)
+        end
     end
 
     class Right_shift
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_right_shift(self)
+        end
     end
 end
 
 module Relational
     class Equals
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_eql(self)
+        end
     end
 
     class Not_equals
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_not_eql(self)
+        end
     end
 
     class Less_than
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_less_than(self)
+        end
     end
 
     class Less_than_or_equal
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_less_than_eql(self)
+        end
     end
 
     class Greater_than
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_great_than(self)
+        end
     end
 
     class Greater_than_or_equal
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_great_than_eql(self)
+        end
     end
 end
 
 module Casting
     class Float_to_int
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_float_to_int(self)
+        end
     end
 
     class Int_to_float
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_int_to_float(self)
+        end
     end
 end
 
