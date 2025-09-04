@@ -358,6 +358,57 @@ module Casting
     end
 end
 
+module Misc
+    class Var_reference
+        attr_accessor :node
+
+        def initialize(node)
+            @node = node
+        end
+
+        def visit(visitor)
+            visitor.visit_var_ref(self)
+        end
+    end
+
+    class Print
+        attr_accessor :node
+
+        def initialize(node)
+            @node = node
+        end
+
+        def visit(visitor)
+            visitor.visit_print(self)
+        end
+    end
+
+    class Assign_state
+        attr_accessor :left_node, :right_node
+
+        def initialize(left_node, right_node)
+            @left_node = left_node
+            @right_node = right_node
+        end
+
+        def visit(visitor)
+            visitor.visit_assign_st(self)
+        end
+    end
+
+    class Block
+        attr_accessor :node
+
+        def initialize(node)
+            @node = node
+        end
+
+        def visit(visitor)
+            visitor.visit_assign_st(self)
+        end
+    end
+end
+
 
 int_node = Primitive::Int.new(42)
 puts int_node.value
