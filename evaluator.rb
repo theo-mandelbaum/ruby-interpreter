@@ -179,21 +179,82 @@ class Evaluator
     end
 
     def visit_bit_and(node)
+        left_primitive = node.left_node.visit(self)
+        if !left_primitive.is_a?(Primitive::Int)
+            raise "#{left_primitive.value} is not a int"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !right_primitive.is_a?(Primitive::Int)
+            raise "#{right_primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(left_primitive.value & right_primitive.value)
     end
     
     def visit_bit_or(node)
+        left_primitive = node.left_node.visit(self)
+        if !left_primitive.is_a?(Primitive::Int)
+            raise "#{left_primitive.value} is not a int"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !right_primitive.is_a?(Primitive::Int)
+            raise "#{right_primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(left_primitive.value | right_primitive.value)
     end
 
     def visit_xor(node)
+        left_primitive = node.left_node.visit(self)
+        if !left_primitive.is_a?(Primitive::Int)
+            raise "#{left_primitive.value} is not a int"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !right_primitive.is_a?(Primitive::Int)
+            raise "#{right_primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(left_primitive.value ^ right_primitive.value)
     end
 
     def visit_bit_not(node)
+        primitive = node.node.visit(self)
+        if !primitive.is_a?(Primitive::Int)
+            raise "#{primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(~primitive.value)
     end
 
     def visit_left_shift(node)
+        left_primitive = node.left_node.visit(self)
+        if !left_primitive.is_a?(Primitive::Int)
+            raise "#{left_primitive.value} is not a int"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !right_primitive.is_a?(Primitive::Int)
+            raise "#{right_primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(left_primitive.value << right_primitive.value)
     end
 
     def visit_right_shift(node)
+        left_primitive = node.left_node.visit(self)
+        if !left_primitive.is_a?(Primitive::Int)
+            raise "#{left_primitive.value} is not a int"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !right_primitive.is_a?(Primitive::Int)
+            raise "#{right_primitive.value} is not a int"
+        end
+
+        Primitive::Int.new(left_primitive.value >> right_primitive.value)
     end
 
     def visit_eql(node)
