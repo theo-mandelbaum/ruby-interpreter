@@ -404,7 +404,7 @@ module Misc
         end
 
         def visit(visitor)
-            visitor.visit_assign_st(self)
+            visitor.visit_block(self)
         end
     end
 end

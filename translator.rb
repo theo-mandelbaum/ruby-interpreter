@@ -92,6 +92,22 @@ class Translator
     end
 
     def visit_int_to_float(node)
-        "float(#{node.left_node.visit(self)})"
+        "float(#{node.node.visit(self)})"
+    end
+
+    def visit_var_ref(node)
+        "#{node.node.visit(self)}"
+    end
+
+    def visit_print(node)
+        "print #{node.node.visit(self)}"
+    end
+
+    def visit_assign_st(node)
+        "#{node.left_node.visit(self)} = #{node.right_node.visit(self)}"
+    end
+
+    def visit_block(node)
+        "#{node.node.visit(self)}"
     end
 end
