@@ -178,5 +178,147 @@ class Evaluator
         Primitive::Bool.new(!primitive)
     end
 
+    def visit_bit_and(node)
+    end
     
+    def visit_bit_or(node)
+    end
+
+    def visit_xor(node)
+    end
+
+    def visit_bit_not(node)
+    end
+
+    def visit_left_shift(node)
+    end
+
+    def visit_right_shift(node)
+    end
+
+    def visit_eql(node)
+        left_primitive = node.left_node.visit(self)
+        if !(
+            left_primitive.is_a?(Primitive::Int) ||
+            left_primitive.is_a?(Primitive::Float) ||
+            left_primitive.is_a?(Primitive::Bool) ||
+            left_primitive.is_a?(Primitive::String) ||
+            left_primitive.is_a?(Primitive::Null)
+            )
+            raise "#{left_primitive.value} not a primitive type"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(
+            right_primitive.is_a?(Primitive::Int) ||
+            right_primitive.is_a?(Primitive::Float) ||
+            right_primitive.is_a?(Primitive::Bool) ||
+            right_primitive.is_a?(Primitive::String) ||
+            right_primitive.is_a?(Primitive::Null)
+            )
+            raise "#{right_primitive.value} not a primitive type"
+        end
+
+        Primitive::Bool.new(left_primitive.value == right_primitive.value)
+    end
+
+    def visit_not_eql(node)
+        left_primitive = node.left_node.visit(self)
+        if !(
+            left_primitive.is_a?(Primitive::Int) ||
+            left_primitive.is_a?(Primitive::Float) ||
+            left_primitive.is_a?(Primitive::Bool) ||
+            left_primitive.is_a?(Primitive::String) ||
+            left_primitive.is_a?(Primitive::Null)
+            )
+            raise "#{left_primitive.value} not a primitive type"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(
+            right_primitive.is_a?(Primitive::Int) ||
+            right_primitive.is_a?(Primitive::Float) ||
+            right_primitive.is_a?(Primitive::Bool) ||
+            right_primitive.is_a?(Primitive::String) ||
+            right_primitive.is_a?(Primitive::Null)
+            )
+            raise "#{right_primitive.value} not a primitive type"
+        end
+
+        Primitive::Bool.new(left_primitive.value != right_primitive.value)
+    end
+
+    def visit_less_than(node)
+        left_primitive = node.left_node.visit(self)
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
+            raise "#{left_primitive.value} not an int or a float"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
+            raise "#{right_primitive.value} not an int or a float"
+        end
+
+        Primitive::Bool.new(left_primitive.value < right_primitive.value)
+    end
+
+    def visit_less_than_eql(node)
+        left_primitive = node.left_node.visit(self)
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
+            raise "#{left_primitive.value} not an int or a float"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
+            raise "#{right_primitive.value} not an int or a float"
+        end
+
+        Primitive::Bool.new(left_primitive.value <= right_primitive.value)
+    end
+
+    def visit_great_than(node)
+        left_primitive = node.left_node.visit(self)
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
+            raise "#{left_primitive.value} not an int or a float"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
+            raise "#{right_primitive.value} not an int or a float"
+        end
+        
+        Primitive::Bool.new(left_primitive.value > right_primitive.value)
+    end
+
+    def visit_great_than_eql(node)
+        left_primitive = node.left_node.visit(self)
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
+            raise "#{left_primitive.value} not an int or a float"
+        end
+
+        right_primitive = node.right_node.visit(self)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
+            raise "#{right_primitive.value} not an int or a float"
+        end
+        
+        Primitive::Bool.new(left_primitive.value >= right_primitive.value)
+    end
+
+    def visit_float_to_int(node)
+        primitive = node.node.visit(self)
+        if !primitive.is_a?(Primitive::Float)
+            raise "#{primitive.value} is not a float"
+        end
+
+        Primitive::Int.new(primitive.value.to_i)
+    end
+
+    def visit_int_to_float(node)
+        primitive = node.node.visit(self)
+        if !primitive.is_a?(Primitive::Int)
+            raise "#{primitive.value} is not a int"
+        end
+
+        Primitive::Float.new(primitive.value.to_f)
+    end
 end
