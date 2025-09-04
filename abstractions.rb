@@ -121,11 +121,10 @@ module Operation
     end
 
     class Negation
-        attr_accessor :left_node, :right_node
+        attr_accessor :node
 
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
+        def initialize(node)
+            @node = node
         end
 
         def visit(visitor)
@@ -162,11 +161,10 @@ module Logical
     end
 
     class Not
-        attr_accessor :left_node, :right_node
+        attr_accessor :node
 
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
+        def initialize(node)
+            @node = node
         end
 
         def visit(visitor)
@@ -216,11 +214,10 @@ module Bitwise
     end
 
     class Not
-        attr_accessor :left_node, :right_node
+        attr_accessor :node
 
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
+        def initialize(node)
+            @node = node
         end
 
         def visit(visitor)
@@ -337,11 +334,10 @@ end
 
 module Casting
     class Float_to_int
-        attr_accessor :left_node, :right_node
+        attr_accessor :node
 
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
+        def initialize(node)
+            @node = node
         end
 
         def visit(visitor)
@@ -350,11 +346,10 @@ module Casting
     end
 
     class Int_to_float
-        attr_accessor :left_node, :right_node
+        attr_accessor :node
 
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
+        def initialize(node)
+            @node = node
         end
 
         def visit(visitor)
