@@ -1,9 +1,15 @@
+require_relative 'evaluator'
+
 module Primitive
     class Int
         attr_accessor :value
 
         def initialize(value)
             @value = value
+        end
+
+        def visit(visitor)
+            visitor.visit_int(self)
         end
     end
 
@@ -13,6 +19,10 @@ module Primitive
         def initialize(value)
             @value = value
         end
+
+        def visit(visitor)
+            visitor.visit_float(self)
+        end
     end
 
     class Bool
@@ -20,6 +30,10 @@ module Primitive
 
         def initialize(value)
             @value = value
+        end
+
+        def visit(visitor)
+            visitor.visit_bool(self)
         end
     end
 
@@ -29,14 +43,21 @@ module Primitive
         def initialize(value)
             @value = value
         end
-    end
 
+        def visit(visitor)
+            visitor.visit_string(self)
+        end
+    end
 
     class Null
         attr_accessor :value
 
         def initialize(value)
             @value = value
+        end
+
+        def visit(visitor)
+            visitor.visit_null(self)
         end
     end
 end
