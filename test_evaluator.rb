@@ -144,4 +144,4 @@ puts "# bad_log_and = Logical::And.new(Primitive::Int.new(5), Primitive::Bool.ne
 puts "# bad_log_and.visit(evaluator)  # Should raise an error"
 
 puts
-puts "=== All tests completed! ==="
+puts "All tests completed!"
