@@ -389,6 +389,21 @@ class Evaluator
     def visit_print(node)
         primitive = node.node.visit(self)
         if !(
+            primitive.is_a?(Primitive::Int) ||
+            primitive.is_a?(Primitive::Float) ||
+            primitive.is_a?(Primitive::Bool) ||
+            primitive.is_a?(Primitive::String) ||
+            primitive.is_a?(Primitive::Null)
+            )
+            raise "#{primitive.value} not a primitive type"
+        end
+
+        puts Null
+    end
+
+    def visit_assign_st(node)
+        right_primitive = node.right_node.visit(self)
+        if !(
             right_primitive.is_a?(Primitive::Int) ||
             right_primitive.is_a?(Primitive::Float) ||
             right_primitive.is_a?(Primitive::Bool) ||
@@ -398,10 +413,7 @@ class Evaluator
             raise "#{right_primitive.value} not a primitive type"
         end
 
-        puts primitive.value
-    end
-
-    def visit_assign_st(node)
+        puts right_primitive.value
     end
 
     def visit_block(node)
