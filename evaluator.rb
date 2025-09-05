@@ -390,4 +390,33 @@ class Evaluator
 
         Primitive::Float.new(primitive.value.to_f)
     end
+
+    def visit_var_ref(node)
+    end
+
+    def visit_print(node)
+        primitive = node.node.visit(self)
+        if !(
+            right_primitive.is_a?(Primitive::Int) ||
+            right_primitive.is_a?(Primitive::Float) ||
+            right_primitive.is_a?(Primitive::Bool) ||
+            right_primitive.is_a?(Primitive::String) ||
+            right_primitive.is_a?(Primitive::Null)
+            )
+            raise "#{right_primitive.value} not a primitive type"
+        end
+
+        puts primitive.value
+    end
+
+    def visit_assign_st(node)
+    end
+
+    def visit_block(node)
+        result = nil
+        node.node.each do |item|
+            result = item.visit(self)
+        end
+        result
+    end
 end

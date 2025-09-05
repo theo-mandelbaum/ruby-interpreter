@@ -32,7 +32,7 @@ class Translator
     end
 
     def visit_log_or(node)
-        "#{node.left_node.visit(self)} && #{node.right_node.visit(self)}"
+        "#{node.left_node.visit(self)} || #{node.right_node.visit(self)}"
     end
 
     def visit_log_not(node)
