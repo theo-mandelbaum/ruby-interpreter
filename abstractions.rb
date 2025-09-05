@@ -429,11 +429,3 @@ module Misc
         end
     end
 end
-
-
-int_node = Primitive::Int.new(42)
-puts int_node.value
-
-add_node = Operation::Add.new(Primitive::Int.new(1), Primitive::Int.new(2))
-puts add_node.left_node.value
-puts add_node.right_node.value

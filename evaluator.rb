@@ -13,14 +13,22 @@ class Evaluator
         node
     end
 
+    def visit_string(node)
+        node
+    end
+
+    def visit_null(node)
+        node
+    end
+
     def visit_add(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.is_a?(Primitive::Float) 
-            raise "#{node.left_primitive.value} is not a float or integer"
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float)) 
+            raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -34,12 +42,12 @@ class Evaluator
 
     def visit_subtract(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.value.is_a?(Primitive::Float) 
+        if !(left_primitive.is_a?(Primitive::Int) || !left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || !right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -53,12 +61,12 @@ class Evaluator
 
     def visit_multiply(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.value.is_a?(Primitive::Float) 
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -72,12 +80,12 @@ class Evaluator
 
     def visit_divide(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.value.is_a?(Primitive::Float) 
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{node.left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{node.right_primitive.value} is not a float or integer"
         end
 
@@ -91,12 +99,12 @@ class Evaluator
 
     def visit_mod(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.value.is_a?(Primitive::Float) 
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -110,12 +118,12 @@ class Evaluator
 
     def visit_exp(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Int) || !left_primitive.value.is_a?(Primitive::Float) 
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Int) || !right_primitive.value.is_a?(Primitive::Float)
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -128,8 +136,8 @@ class Evaluator
     end
 
     def visit_neg(node)
-        primitive = node.visit(self)
-        if !primitive.value.is_a?(Primitive::Int) || primitive.value.is_a?(Primitive::Float) 
+        primitive = node.node.visit(self)
+        if !(primitive.is_a?(Primitive::Int) || primitive.is_a?(Primitive::Float))
             raise "#{primitive.value} is not a float or integer"
         end
 
@@ -143,12 +151,12 @@ class Evaluator
 
     def visit_log_and(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Bool)
+        if !left_primitive.is_a?(Primitive::Bool)
             raise "#{left_primitive.value} is not a boolean"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Bool)
+        if !right_primitive.is_a?(Primitive::Bool)
             raise "#{right_primitive.value} is not a boolean"
         end
 
@@ -157,12 +165,12 @@ class Evaluator
 
     def visit_log_or(node)
         left_primitive = node.left_node.visit(self)
-        if !left_primitive.value.is_a?(Primitive::Bool)
+        if !left_primitive.is_a?(Primitive::Bool)
             raise "#{left_primitive.value} is not a boolean"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !right_primitive.value.is_a?(Primitive::Bool)
+        if !right_primitive.is_a?(Primitive::Bool)
             raise "#{right_primitive.value} is not a boolean"
         end
 
@@ -171,7 +179,7 @@ class Evaluator
 
     def visit_log_not(node)
         primitive = node.node.visit(self)
-        if !primitive.value.is_a?(Primitive::Bool)
+        if !primitive.is_a?(Primitive::Bool)
             raise "#{primitive.value} is not a boolean"
         end
 
