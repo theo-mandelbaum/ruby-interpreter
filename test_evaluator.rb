@@ -143,5 +143,39 @@ puts "# bad_add.visit(evaluator)  # Should raise an error"
 puts "# bad_log_and = Logical::And.new(Primitive::Int.new(5), Primitive::Bool.new(true))"
 puts "# bad_log_and.visit(evaluator)  # Should raise an error"
 
+# Test variable assignment and reference
+puts "--- Testing Variable Assignment and Reference ---"
+# Assign: x = 42
+assign_node = Misc::Assign_state.new(
+    Primitive::String.new("x"),
+    Primitive::Int.new(42)
+)
+assign_node.visit(evaluator)
+
+# Reference: x
+var_ref_node = Misc::Var_reference.new(Primitive::String.new("x"))
+result = var_ref_node.visit(evaluator)
+puts "x = #{result.value}"
+
+# Assign: y = 3.14
+assign_node2 = Misc::Assign_state.new(
+    Primitive::String.new("y"),
+    Primitive::Float.new(3.14)
+)
+assign_node2.visit(evaluator)
+
+# Reference: y
+var_ref_node2 = Misc::Var_reference.new(Primitive::String.new("y"))
+result2 = var_ref_node2.visit(evaluator)
+puts "y = #{result2.value}"
+
+# Use variable in expression: x + 10
+expr_node = Operation::Add.new(
+    Misc::Var_reference.new(Primitive::String.new("x")),
+    Primitive::Int.new(10)
+)
+result3 = expr_node.visit(evaluator)
+puts "x + 10 = #{result3.value}"
+
 puts
 puts "All tests completed!"

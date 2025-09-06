@@ -1,6 +1,9 @@
 require_relative 'abstractions'
 
 class Evaluator
+    def initialize
+        @symbol_table = {}
+    end
     def visit_int(node)
         node
     end
@@ -42,12 +45,12 @@ class Evaluator
 
     def visit_subtract(node)
         left_primitive = node.left_node.visit(self)
-        if !(left_primitive.is_a?(Primitive::Int) || !left_primitive.is_a?(Primitive::Float))
+        if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
-        if !(right_primitive.is_a?(Primitive::Int) || !right_primitive.is_a?(Primitive::Float))
+        if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
@@ -160,7 +163,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a boolean"
         end
 
-        Primitive::Bool.new(left_primitive && right_primitive)
+        Primitive::Bool.new(left_primitive.value && right_primitive.value)
     end
 
     def visit_log_or(node)
@@ -174,7 +177,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a boolean"
         end
 
-        Primitive::Bool.new(left_primitive || right_primitive)
+        Primitive::Bool.new(left_primitive.value || right_primitive.value)
     end
 
     def visit_log_not(node)
@@ -183,7 +186,7 @@ class Evaluator
             raise "#{primitive.value} is not a boolean"
         end
 
-        Primitive::Bool.new(!primitive)
+        Primitive::Bool.new(!primitive.value)
     end
 
     def visit_bit_and(node)
@@ -392,6 +395,12 @@ class Evaluator
     end
 
     def visit_var_ref(node)
+        var_name = node.node.value
+        if @symbol_table.key?(var_name)
+            @symbol_table[var_name]
+        else
+            raise "Variable '#{var_name}' is not defined"
+        end
     end
 
     def visit_print(node)
@@ -421,6 +430,11 @@ class Evaluator
             raise "#{right_primitive.value} not a primitive type"
         end
 
+        if node.left_node.is_a?(Primitive::String)
+            var_name = node.left_node.value
+            @symbol_table[var_name] = right_primitive
+        end
+        
         puts right_primitive.value
     end
 
