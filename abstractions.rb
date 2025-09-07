@@ -428,4 +428,24 @@ module Misc
             visitor.visit_block(self)
         end
     end
+
+    class Runtime
+        attr_accessor :node
+
+        def initialize
+            @variables = {}
+        end
+
+        def set_var(name, value)
+            @variables[name] = value
+        end
+
+        def get_var(name)
+            if @variables.key?(name)
+                @variables[name]
+            else
+                raise "Variable '#{name}' is not defined"
+            end
+        end
+    end
 end

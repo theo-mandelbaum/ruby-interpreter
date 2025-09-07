@@ -1,9 +1,10 @@
 require_relative 'abstractions'
 
 class Evaluator
-    def initialize
-        @symbol_table = {}
+    def initialize(runtime)
+        @runtime = runtime
     end
+
     def visit_int(node)
         node
     end
@@ -84,12 +85,12 @@ class Evaluator
     def visit_divide(node)
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
-            raise "#{node.left_primitive.value} is not a float or integer"
+            raise "#{left_primitive.value} is not a float or integer"
         end
 
         right_primitive = node.right_node.visit(self)
         if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
-            raise "#{node.right_primitive.value} is not a float or integer"
+            raise "#{right_primitive.value} is not a float or integer"
         end
 
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
@@ -396,11 +397,7 @@ class Evaluator
 
     def visit_var_ref(node)
         var_name = node.node.value
-        if @symbol_table.key?(var_name)
-            @symbol_table[var_name]
-        else
-            raise "Variable '#{var_name}' is not defined"
-        end
+        @runtime.get_var(var_name)
     end
 
     def visit_print(node)
@@ -415,7 +412,8 @@ class Evaluator
             raise "#{primitive.value} not a primitive type"
         end
 
-        puts Null
+        puts primitive.value
+        primitive
     end
 
     def visit_assign_st(node)
@@ -432,7 +430,7 @@ class Evaluator
 
         if node.left_node.is_a?(Primitive::String)
             var_name = node.left_node.value
-            @symbol_table[var_name] = right_primitive
+            @runtime.set_var(var_name, right_primitive)
         end
         
         puts right_primitive.value
