@@ -26,16 +26,19 @@ class Evaluator
     end
 
     def visit_add(node)
+        # Type check the left node
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float)) 
             raise "#{left_primitive.value} is not a float or integer"
         end
 
+        # Type check the right node
         right_primitive = node.right_node.visit(self)
         if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Output changes based on input type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value + right_primitive.value)
         else
@@ -45,16 +48,19 @@ class Evaluator
     end
 
     def visit_subtract(node)
+        # Type check the left node
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
         end
 
+        # Type check the right node
         right_primitive = node.right_node.visit(self)
         if !(right_primitive.is_a?(Primitive::Int) || right_primitive.is_a?(Primitive::Float))
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Output changes based on input type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value - right_primitive.value)
         else
@@ -64,6 +70,7 @@ class Evaluator
     end
 
     def visit_multiply(node)
+        # Type check
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
@@ -74,6 +81,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Set return type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value * right_primitive.value)
         else
@@ -83,6 +91,7 @@ class Evaluator
     end
 
     def visit_divide(node)
+        # Type check
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
@@ -93,6 +102,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Set return type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value / right_primitive.value)
         else
@@ -102,6 +112,7 @@ class Evaluator
     end
 
     def visit_mod(node)
+        # Type check
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
@@ -112,6 +123,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Set return type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value % right_primitive.value)
         else
@@ -121,6 +133,7 @@ class Evaluator
     end
 
     def visit_exp(node)
+        # Type check
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} is not a float or integer"
@@ -131,6 +144,7 @@ class Evaluator
             raise "#{right_primitive.value} is not a float or integer"
         end
 
+        # Set return type
         if left_primitive.is_a?(Primitive::Float) || right_primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(left_primitive.value ** right_primitive.value)
         else
@@ -140,11 +154,13 @@ class Evaluator
     end
 
     def visit_neg(node)
+        # Type check
         primitive = node.node.visit(self)
         if !(primitive.is_a?(Primitive::Int) || primitive.is_a?(Primitive::Float))
             raise "#{primitive.value} is not a float or integer"
         end
 
+        # Set return type
         if primitive.is_a?(Primitive::Float)
             ret_val = Primitive::Float.new(-primitive.value)
         else
@@ -168,6 +184,7 @@ class Evaluator
     end
 
     def visit_log_or(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Bool)
             raise "#{left_primitive.value} is not a boolean"
@@ -182,6 +199,7 @@ class Evaluator
     end
 
     def visit_log_not(node)
+        # Type checks
         primitive = node.node.visit(self)
         if !primitive.is_a?(Primitive::Bool)
             raise "#{primitive.value} is not a boolean"
@@ -191,6 +209,7 @@ class Evaluator
     end
 
     def visit_bit_and(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Int)
             raise "#{left_primitive.value} is not a int"
@@ -205,6 +224,7 @@ class Evaluator
     end
     
     def visit_bit_or(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Int)
             raise "#{left_primitive.value} is not a int"
@@ -219,6 +239,7 @@ class Evaluator
     end
 
     def visit_xor(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Int)
             raise "#{left_primitive.value} is not a int"
@@ -233,6 +254,7 @@ class Evaluator
     end
 
     def visit_bit_not(node)
+        # Type checks
         primitive = node.node.visit(self)
         if !primitive.is_a?(Primitive::Int)
             raise "#{primitive.value} is not a int"
@@ -242,6 +264,7 @@ class Evaluator
     end
 
     def visit_left_shift(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Int)
             raise "#{left_primitive.value} is not a int"
@@ -256,6 +279,7 @@ class Evaluator
     end
 
     def visit_right_shift(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !left_primitive.is_a?(Primitive::Int)
             raise "#{left_primitive.value} is not a int"
@@ -270,6 +294,7 @@ class Evaluator
     end
 
     def visit_eql(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(
             left_primitive.is_a?(Primitive::Int) ||
@@ -296,6 +321,7 @@ class Evaluator
     end
 
     def visit_not_eql(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(
             left_primitive.is_a?(Primitive::Int) ||
@@ -322,6 +348,7 @@ class Evaluator
     end
 
     def visit_less_than(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} not an int or a float"
@@ -336,6 +363,7 @@ class Evaluator
     end
 
     def visit_less_than_eql(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} not an int or a float"
@@ -350,6 +378,7 @@ class Evaluator
     end
 
     def visit_great_than(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} not an int or a float"
@@ -364,6 +393,7 @@ class Evaluator
     end
 
     def visit_great_than_eql(node)
+        # Type checks
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float))
             raise "#{left_primitive.value} not an int or a float"
@@ -378,6 +408,7 @@ class Evaluator
     end
 
     def visit_float_to_int(node)
+        # Type checks
         primitive = node.node.visit(self)
         if !primitive.is_a?(Primitive::Float)
             raise "#{primitive.value} is not a float"
@@ -387,6 +418,7 @@ class Evaluator
     end
 
     def visit_int_to_float(node)
+        # Type checks
         primitive = node.node.visit(self)
         if !primitive.is_a?(Primitive::Int)
             raise "#{primitive.value} is not a int"
@@ -396,11 +428,13 @@ class Evaluator
     end
 
     def visit_var_ref(node)
+        # Retrieve our variables from the runtime 'variable' hash table
         var_name = node.node.value
         @runtime.get_var(var_name)
     end
 
     def visit_print(node)
+        # Type checks
         primitive = node.node.visit(self)
         if !(
             primitive.is_a?(Primitive::Int) ||
@@ -417,6 +451,7 @@ class Evaluator
     end
 
     def visit_assign_st(node)
+        # Type checks
         right_primitive = node.right_node.visit(self)
         if !(
             right_primitive.is_a?(Primitive::Int) ||
@@ -428,6 +463,7 @@ class Evaluator
             raise "#{right_primitive.value} not a primitive type"
         end
 
+        # Create the key, value pair for a variable in the 'variables' hash table
         if node.left_node.is_a?(Primitive::String)
             var_name = node.left_node.value
             @runtime.set_var(var_name, right_primitive)
@@ -437,6 +473,7 @@ class Evaluator
     end
 
     def visit_block(node)
+        # Loop through all the statements of a block and evaluate them
         result = nil
         node.node.each do |item|
             result = item.visit(self)
