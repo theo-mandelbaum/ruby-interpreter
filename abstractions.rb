@@ -1,6 +1,9 @@
 require_relative 'evaluator'
 
 module Primitive
+    # Consider factoring out a Primitive superclass. String, number, and
+    # boolean primitives all have the same state (a single value) and
+    # constructor.
     class Int
         attr_accessor :value
 
@@ -63,6 +66,10 @@ module Primitive
 end
 
 module Operation
+    # Consider factoring out a BinaryOperator superclass. All binary operations
+    # have the same state and constructor. Same with the unary operators. Every
+    # operation is either a unary or binary operator, even casting. Think how
+    # much less you'd have to write!
     class Add
         attr_accessor :left_node, :right_node
 
@@ -429,6 +436,8 @@ module Misc
         end
     end
 
+    # Runtime isn't a node. Probably it shouldn't be grouped with nodes. It is
+    # strictly used during evaluation and not part of an AST.
     class Runtime
         attr_accessor :node
 

@@ -6,6 +6,9 @@ class Evaluator
     end
 
     def visit_int(node)
+        # Yes, primitives are already primitives. Plus they're immutable, so
+        # there's no danger of the node getting modified. We might as well just
+        # return the node as is.
         node
     end
 
@@ -26,6 +29,8 @@ class Evaluator
     end
 
     def visit_add(node)
+        # This captures the pattern nicely: recursively evaluate the operands,
+        # typecheck, combine, and return a new primitive.
         # Type check the left node
         left_primitive = node.left_node.visit(self)
         if !(left_primitive.is_a?(Primitive::Int) || left_primitive.is_a?(Primitive::Float)) 
@@ -175,6 +180,9 @@ class Evaluator
             raise "#{left_primitive.value} is not a boolean"
         end
 
+        # The logical AND and OR operations should short-circuit. If the first
+        # operand is enough to determine the result, the second operand should
+        # not be evaluated.
         right_primitive = node.right_node.visit(self)
         if !right_primitive.is_a?(Primitive::Bool)
             raise "#{right_primitive.value} is not a boolean"
@@ -296,6 +304,8 @@ class Evaluator
     def visit_eql(node)
         # Type checks
         left_primitive = node.left_node.visit(self)
+        # Assuming you've honored the interface, visit always returns a
+        # primitive. No need to check that it does.
         if !(
             left_primitive.is_a?(Primitive::Int) ||
             left_primitive.is_a?(Primitive::Float) ||
@@ -317,6 +327,8 @@ class Evaluator
             raise "#{right_primitive.value} not a primitive type"
         end
 
+        # Should 4 == 4.0? Consider expecting the types to be the same. Some
+        # languages force type equality, since that's usually what we want.
         Primitive::Bool.new(left_primitive.value == right_primitive.value)
     end
 
@@ -474,6 +486,7 @@ class Evaluator
 
     def visit_block(node)
         # Loop through all the statements of a block and evaluate them
+        # Return a model primitive, always. nil is not a model primitive.
         result = nil
         node.node.each do |item|
             result = item.visit(self)

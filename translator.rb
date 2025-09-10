@@ -1,5 +1,10 @@
 class Translator
+    # Where are the visit methods for the primitives? How can this code
+    # possibly work without your base cases? TODO: Fix this before the next
+    # milestone.
+
     def visit_add(node)
+        # Good clean stringing. Interpolation > concatenation.
         "#{node.left_node.visit(self)} + #{node.right_node.visit(self)}"
     end
 
