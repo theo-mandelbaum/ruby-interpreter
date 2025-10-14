@@ -1,0 +1,7 @@
+Write in a plain text file the grammar for a language that you invent
+for solving coding challenges. Use the BNF syntax discussed in the readings 
+and lecture.
+
+Your grammar should describe the structures of a program, with non-terminals 
+for a block, the various statements, and the various expressions. 
+There should be at least five levels in your precedence ladder for expressions.
