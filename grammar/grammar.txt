@@ -1,7 +1,59 @@
-Write in a plain text file the grammar for a language that you invent
-for solving coding challenges. Use the BNF syntax discussed in the readings 
-and lecture.
+<program> ::= <block> ;
+<block> ::= "{" [<stmt_list>] "}" ;
+<stmt_list> ::= { <stmt> } ;
 
-Your grammar should describe the structures of a program, with non-terminals 
-for a block, the various statements, and the various expressions. 
-There should be at least five levels in your precedence ladder for expressions.
+<stmt> ::= <print> ";"
+         | <assign> ";"
+         | <expr> ";"
+         | <block> ;
+
+<print> ::= "print" "(" <expr> ")" ;
+<assign> ::= <identifier> "=" <expr> ;
+
+<expr> ::= <level0> ;
+
+<level0> ::= <level1>
+           | <level0> "||" <level1> ;
+
+<level1> ::= <level2>
+           | <level1> "&&" <level2> ;
+
+<level2> ::= <level3>
+           | <level2> "|" <level3>
+           | <level2> "^" <level3>
+           | <level2> "&" <level3> ;
+
+<level3> ::= <level4>
+           | <level3> "<" <level4>
+           | <level3> "<=" <level4>
+           | <level3> ">" <level4>
+           | <level3> ">=" <level4>
+           | <level3> "!=" <level4>
+           | <level3> "==" <level4> ;
+
+<level4> ::= <level5>
+           | <level4> "+" <level5>
+           | <level4> "-" <level5> ;
+
+<level5> ::= <level6>
+           | <level5> "*" <level6>
+           | <level5> "/" <level6>
+           | <level5> "%" <level6> ;
+
+<level6> ::= <levelN>
+           | "-" <level6>
+           | "!" <level6>
+           | "~" <level6> ;
+
+<levelN> ::= <int>
+           | <float>
+           | <bool>
+           | <string>
+           | <identifier>
+           | "(" <expr> ")" ;
+
+<int> ::= [0-9]+ ;
+<float> ::= [0-9]+ "." [0-9]+ ;
+<bool> ::= "true" | "false" ;
+<string> ::= "\"" [^"]* "\"" ;
+<identifier> ::= [a-zA-Z_][a-zA-Z0-9_]* ;
