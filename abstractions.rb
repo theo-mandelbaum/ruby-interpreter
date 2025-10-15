@@ -448,4 +448,19 @@ module Misc
             end
         end
     end
+
+    class Token
+        attr_accessor :type, :src, :start, :end
+
+        def initialize(type, src, start, ending)
+            @type = type
+            @src = src
+            @start = start
+            @end = ending
+        end
+
+        def visit(visitor)
+            visitor.visit_token(self)
+        end
+    end
 end

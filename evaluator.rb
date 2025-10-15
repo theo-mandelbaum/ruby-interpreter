@@ -480,4 +480,8 @@ class Evaluator
         end
         result
     end
+
+    def visit_token(node)
+        node
+    end
 end
