@@ -1,466 +1,207 @@
-require_relative 'evaluator'
+require_relative '../abstractions.rb'
+require_relative '../evaluator.rb'
 
-module Primitive
-    class Int
-        attr_accessor :value
+class Lexer
+  def initialize(text)
+    @text = text
+    @position = 0
+    @tokens = []
+    @captured = ''
+  end
 
-        def initialize(value)
-            @value = value
+  def lexer
+    @position = 0
+    tokens = []
+
+    while @position < @text.length
+      start_index = @position
+      current_char = @text[@position]
+
+      case current_char
+      when ' ', "\t", "\n", "\r"
+        @position += 1
+        next
+
+      # Arithmetic
+      when '+'
+        capture
+        tokens << Misc::Token.new(:plus, '+', start_index, @position - 1)
+
+      when '-'
+        capture
+        tokens << Misc::Token.new(:minus, '-', start_index, @position - 1)
+
+      when '*'
+        if @text[@position + 1] == '*'
+          capture; capture
+          tokens << Misc::Token.new(:exponent, '**', start_index, @position - 1)
+        else
+          capture
+          tokens << Misc::Token.new(:multiply, '*', start_index, @position - 1)
         end
 
-        def visit(visitor)
-            visitor.visit_int(self)
+      when '/'
+        capture
+        tokens << Misc::Token.new(:divide, '/', start_index, @position - 1)
+
+      when '%'
+        capture
+        tokens << Misc::Token.new(:modulo, '%', start_index, @position - 1)
+
+      # Relational
+      when '<'
+        capture
+        if @text[@position] == '='
+          capture
+          tokens << Misc::Token.new(:less_equal, '<=', start_index, @position - 1)
+        elsif @text[@position] == '<'
+          capture
+          tokens << Misc::Token.new(:left_shift, '<<', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:less_than, '<', start_index, @position - 1)
         end
+
+      when '>'
+        capture
+        if @text[@position] == '='
+          capture
+          tokens << Misc::Token.new(:greater_equal, '>=', start_index, @position - 1)
+        elsif @text[@position] == '>'
+          capture
+          tokens << Misc::Token.new(:right_shift, '>>', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:greater_than, '>', start_index, @position - 1)
+        end
+
+      when '='
+        capture
+        if @text[@position] == '='
+          capture
+          tokens << Misc::Token.new(:equal_equal, '==', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:assign, '=', start_index, @position - 1)
+        end
+
+      when '!'
+        capture
+        if @text[@position] == '='
+          capture
+          tokens << Misc::Token.new(:not_equal, '!=', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:logical_not, '!', start_index, @position - 1)
+        end
+
+      # Logical / Bitwise
+      when '&'
+        capture
+        if @text[@position] == '&'
+          capture
+          tokens << Misc::Token.new(:logical_and, '&&', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:bitwise_and, '&', start_index, @position - 1)
+        end
+
+      when '|'
+        capture
+        if @text[@position] == '|'
+          capture
+          tokens << Misc::Token.new(:logical_or, '||', start_index, @position - 1)
+        else
+          tokens << Misc::Token.new(:bitwise_or, '|', start_index, @position - 1)
+        end
+
+      when '^'
+        capture
+        tokens << Misc::Token.new(:bitwise_xor, '^', start_index, @position - 1)
+
+      when '~'
+        capture
+        tokens << Misc::Token.new(:bitwise_not, '~', start_index, @position - 1)
+
+      # Grouping
+      when '('
+        capture
+        tokens << Misc::Token.new(:lparen, '(', start_index, @position - 1)
+
+      when ')'
+        capture
+        tokens << Misc::Token.new(:rparen, ')', start_index, @position - 1)
+
+      when '{'
+        capture
+        tokens << Misc::Token.new(:lbrace, '{', start_index, @position - 1)
+
+      when '}'
+        capture
+        tokens << Misc::Token.new(:rbrace, '}', start_index, @position - 1)
+
+      when ';'
+        capture
+        tokens << Misc::Token.new(:semicolon, ';', start_index, @position - 1)
+
+      when ','
+        capture
+        tokens << Misc::Token.new(:comma, ',', start_index, @position - 1)
+
+      # Literals
+      else
+        if has_digit
+          while has_digit || @text[@position] == '.'
+            capture
+          end
+          value = @captured
+          type = value.include?('.') ? :float : :integer
+          tokens << Misc::Token.new(type, value, start_index, @position - 1)
+
+        elsif current_char =~ /[A-Za-z_]/
+          while @text[@position] =~ /[A-Za-z0-9_]/
+            capture
+          end
+          value = @captured
+
+          type = case value
+                 when 'true', 'false' then :bool
+                 when 'null' then :null
+                 when 'print' then :print
+                 else :identifier
+                 end
+          tokens << Misc::Token.new(type, value, start_index, @position - 1)
+
+        elsif current_char == '"'
+          capture
+          while @position < @text.length && @text[@position] != '"'
+            capture
+          end
+          capture if @text[@position] == '"'
+          str_value = @captured[1..-2]
+          tokens << Misc::Token.new(:string, str_value, start_index, @position - 1)
+
+        else
+          capture
+          tokens << Misc::Token.new(:unknown, @captured, start_index, @position - 1)
+        end
+      end
+
+      @captured = ''
     end
 
-    class Float
-        attr_accessor :value
-
-        def initialize(value)
-            @value = value
-        end
-
-        def visit(visitor)
-            visitor.visit_float(self)
-        end
-    end
-
-    class Bool
-        attr_accessor :value
-
-        def initialize(value)
-            @value = value
-        end
-
-        def visit(visitor)
-            visitor.visit_bool(self)
-        end
-    end
-
-    class String
-        attr_accessor :value
-
-        def initialize(value)
-            @value = value
-        end
-
-        def visit(visitor)
-            visitor.visit_string(self)
-        end
-    end
-
-    class Null
-        attr_accessor :value
-
-        def initialize(value)
-            @value = value
-        end
-
-        def visit(visitor)
-            visitor.visit_null(self)
-        end
-    end
-end
-
-module Operation
-    class Add
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_add(self)
-        end
-    end
-
-    class Subtract
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_subtract(self)
-        end
-    end
-
-    class Multiply
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_multiply(self)
-        end
-    end
-
-    class Divide
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_divide(self)
-        end
-    end
-
-    class Modulo
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_mod(self)
-        end
-    end
-
-    class Exponent
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_exp(self)
-        end
-    end
-
-    class Negation
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_neg(self)
-        end
-    end
-end
-
-module Logical
-    class And
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_log_and(self)
-        end
-    end
-
-    class Or
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_log_or(self)
-        end
-    end
-
-    class Not
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_log_not(self)
-        end
-    end
-end
-
-module Bitwise
-    class And
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_bit_and(self)
-        end
-    end
-
-    class Or
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_bit_or(self)
-        end
-    end
-
-    class Xor
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_xor(self)
-        end
-    end
-
-    class Not
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_bit_not(self)
-        end
-    end
-
-    class Left_shift
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_left_shift(self)
-        end
-    end
-
-    class Right_shift
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_right_shift(self)
-        end
-    end
-end
-
-module Relational
-    class Equals
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_eql(self)
-        end
-    end
-
-    class Not_equals
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_not_eql(self)
-        end
-    end
-
-    class Less_than
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_less_than(self)
-        end
-    end
-
-    class Less_than_or_equal
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_less_than_eql(self)
-        end
-    end
-
-    class Greater_than
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_great_than(self)
-        end
-    end
-
-    class Greater_than_or_equal
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_great_than_eql(self)
-        end
-    end
-end
-
-module Casting
-    class Float_to_int
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_float_to_int(self)
-        end
-    end
-
-    class Int_to_float
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_int_to_float(self)
-        end
-    end
-end
-
-module Misc
-    class Var_reference
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_var_ref(self)
-        end
-    end
-
-    class Print
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_print(self)
-        end
-    end
-
-    class Assign_state
-        attr_accessor :left_node, :right_node
-
-        def initialize(left_node, right_node)
-            @left_node = left_node
-            @right_node = right_node
-        end
-
-        def visit(visitor)
-            visitor.visit_assign_st(self)
-        end
-    end
-
-    class Block
-        attr_accessor :node
-
-        def initialize(node)
-            @node = node
-        end
-
-        def visit(visitor)
-            visitor.visit_block(self)
-        end
-    end
-
-    class Runtime
-        attr_accessor :node
-
-        def initialize
-            @variables = {}
-        end
-
-        def set_var(name, value)
-            @variables[name] = value
-        end
-
-        def get_var(name)
-            if @variables.key?(name)
-                @variables[name]
-            else
-                raise "Variable '#{name}' is not defined"
-            end
-        end
-    end
-
-    class Token
-        attr_accessor :type, :src, :start, :end
-
-        def initialize(type, src, start, ending)
-            @type = type
-            @src = src
-            @start = start
-            @end = ending
-        end
-
-        def visit(visitor)
-            visitor.visit_token(self)
-        end
-    end
+    tokens
+  end
+
+  def has(char)
+    @text[@position] == char
+  end
+
+  def has_digit
+    @text[@position] =~ /\d/
+  end
+
+  def capture
+    @captured << @text[@position]
+    @position += 1
+  end
+
+  def emit_token(token)
+    # Not sure what to do here
+  end
 end
