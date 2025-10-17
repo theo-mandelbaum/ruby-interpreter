@@ -2,10 +2,12 @@ require_relative 'evaluator'
 
 module Primitive
     class Int
-        attr_accessor :value
+        attr_accessor :value, :start_idx, :end_idx
 
-        def initialize(value)
+        def initialize(value, start_idx = nil, end_idx = nil)
             @value = value
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -14,10 +16,12 @@ module Primitive
     end
 
     class Float
-        attr_accessor :value
+        attr_accessor :value, :start_idx, :end_idx
 
-        def initialize(value)
+        def initialize(value, start_idx = nil, end_idx = nil)
             @value = value
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -26,10 +30,12 @@ module Primitive
     end
 
     class Bool
-        attr_accessor :value
+        attr_accessor :value, :start_idx, :end_idx
 
-        def initialize(value)
+        def initialize(value, start_idx = nil, end_idx = nil)
             @value = value
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -38,10 +44,12 @@ module Primitive
     end
 
     class String
-        attr_accessor :value
+        attr_accessor :value, :start_idx, :end_idx
 
-        def initialize(value)
+        def initialize(value, start_idx = nil, end_idx = nil)
             @value = value
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -50,10 +58,12 @@ module Primitive
     end
 
     class Null
-        attr_accessor :value
+        attr_accessor :value, :start_idx, :end_idx
 
-        def initialize(value)
+        def initialize(value, start_idx = nil, end_idx = nil)
             @value = value
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -64,11 +74,13 @@ end
 
 module Operation
     class Add
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -77,11 +89,13 @@ module Operation
     end
 
     class Subtract
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -90,11 +104,13 @@ module Operation
     end
 
     class Multiply
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -103,11 +119,13 @@ module Operation
     end
 
     class Divide
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -116,11 +134,13 @@ module Operation
     end
 
     class Modulo
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -129,11 +149,13 @@ module Operation
     end
 
     class Exponent
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -142,10 +164,12 @@ module Operation
     end
 
     class Negation
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -156,11 +180,13 @@ end
 
 module Logical
     class And
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -169,11 +195,13 @@ module Logical
     end
 
     class Or
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -182,10 +210,12 @@ module Logical
     end
 
     class Not
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -196,11 +226,13 @@ end
 
 module Bitwise
     class And
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -209,11 +241,13 @@ module Bitwise
     end
 
     class Or
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -222,11 +256,13 @@ module Bitwise
     end
 
     class Xor
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -235,10 +271,12 @@ module Bitwise
     end
 
     class Not
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -247,11 +285,13 @@ module Bitwise
     end
 
     class Left_shift
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -260,11 +300,13 @@ module Bitwise
     end
 
     class Right_shift
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -275,11 +317,13 @@ end
 
 module Relational
     class Equals
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -288,11 +332,13 @@ module Relational
     end
 
     class Not_equals
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -301,11 +347,13 @@ module Relational
     end
 
     class Less_than
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -314,11 +362,13 @@ module Relational
     end
 
     class Less_than_or_equal
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -327,11 +377,13 @@ module Relational
     end
 
     class Greater_than
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -340,11 +392,13 @@ module Relational
     end
 
     class Greater_than_or_equal
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -355,10 +409,12 @@ end
 
 module Casting
     class Float_to_int
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -367,10 +423,12 @@ module Casting
     end
 
     class Int_to_float
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -381,10 +439,12 @@ end
 
 module Misc
     class Var_reference
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -393,10 +453,12 @@ module Misc
     end
 
     class Print
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -405,11 +467,13 @@ module Misc
     end
 
     class Assign_state
-        attr_accessor :left_node, :right_node
+        attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
-        def initialize(left_node, right_node)
+        def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
             @left_node = left_node
             @right_node = right_node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -418,10 +482,12 @@ module Misc
     end
 
     class Block
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize(node)
+        def initialize(node, start_idx = nil, end_idx = nil)
             @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
@@ -430,10 +496,12 @@ module Misc
     end
 
     class Runtime
-        attr_accessor :node
+        attr_accessor :node, :start_idx, :end_idx
 
-        def initialize
+        def initialize(start_idx = nil, end_idx = nil)
             @variables = {}
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def set_var(name, value)
@@ -450,13 +518,15 @@ module Misc
     end
 
     class Token
-        attr_accessor :type, :src, :start, :end
+        attr_accessor :type, :src, :start, :end, :start_idx, :end_idx
 
-        def initialize(type, src, start, ending)
+        def initialize(type, src, start, ending, start_idx = nil, end_idx = nil)
             @type = type
             @src = src
             @start = start
             @end = ending
+            @start_idx = start_idx
+            @end_idx = end_idx
         end
 
         def visit(visitor)
