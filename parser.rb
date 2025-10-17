@@ -97,7 +97,7 @@ class Parser
             when :bitwise_or
                 left = Bitwise::Or.new(left, right)
             when :bitwise_xor
-                left = Bitwise.Xor.new(left, right)
+                left = Bitwise::Xor.new(left, right)
             end
         end
 
@@ -181,9 +181,9 @@ class Parser
             when :neg
                 left = Negation.new(left)
             when :minus
-                left = Logical.Not.new(left)
+                left = Logical::Not.new(left)
             when :right_shift
-                left = Bitwise.Not.new(left)
+                left = Bitwise::Not.new(left)
             end
         end
 
@@ -199,9 +199,9 @@ class Parser
             when :neg
                 left = Negation.new(left)
             when :minus
-                left = Logical.Not.new(left)
+                left = Logical::Not.new(left)
             when :right_shift
-                left = Bitwise.Not.new(left)
+                left = Bitwise::Not.new(left)
             end
         end
 
