@@ -74,7 +74,7 @@ class Parser
     end
 
     def parse_level1()
-        left = parse_level1()
+        left = parse_level2()
         while has(:logical_and)
             operator = current_token()
             advance()
@@ -86,7 +86,7 @@ class Parser
     end
 
     def parse_level2()
-        left = parse_level2()
+        left = parse_level3()
         while has(:bitwise_or) || has(:bitwise_and) || has(:bitwise_xor)
             operator = current_token()
             advance()
@@ -105,7 +105,7 @@ class Parser
     end
 
     def parse_level3()
-        left = parse_level3()
+        left = parse_level4()
         while has(:greater_than) || has(:greater_equal) ||
             has(:less_than) || has(:less_equal) || has(:not_equal) || has(:equal_equal)
             operator = current_token()
@@ -131,7 +131,7 @@ class Parser
     end
 
     def parse_level4()
-        left = parse_level4()
+        left = parse_level5()
         while has(:plus) || has(:minus) || has(:right_shift) || has(:left_shift)
             operator = current_token()
             advance()
@@ -152,7 +152,7 @@ class Parser
     end
 
     def parse_level5()
-        left = parse_level5()
+        left = parse_level6()
         while has(:multiply) || has(:divide) || has(:exponent) || has(:modulo)
             operator = current_token()
             advance()
