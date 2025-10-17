@@ -7,7 +7,7 @@
          | <expr> ";"
          | <block> ;
 
-<print> ::= "print" "(" <expr> ")" ;
+<print> ::= "print" <expr> ;
 <assign> ::= <identifier> "=" <expr> ;
 
 <expr> ::= <level0> ;
@@ -32,12 +32,15 @@
            | <level3> "==" <level4> ;
 
 <level4> ::= <level5>
+           | <level4> "<<" <level5>
+           | <level4> ">>" <level5>
            | <level4> "+" <level5>
            | <level4> "-" <level5> ;
 
 <level5> ::= <level6>
            | <level5> "*" <level6>
            | <level5> "/" <level6>
+           | <level5> "**" <level6>
            | <level5> "%" <level6> ;
 
 <level6> ::= <levelN>
@@ -47,10 +50,14 @@
 
 <levelN> ::= <int>
            | <float>
+           | <cast>
            | <bool>
            | <string>
            | <identifier>
            | "(" <expr> ")" ;
+
+<cast> ::= "int" "(" <expr> ")"
+          | "float" "(" <expr> ")"
 
 <int> ::= [0-9]+ ;
 <float> ::= [0-9]+ "." [0-9]+ ;
