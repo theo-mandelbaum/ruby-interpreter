@@ -16,7 +16,9 @@ class Parser
     # checks if the current token is of a given type
     def has(type)
         token = current_token()
-        token.type == type
+        if token != nil
+            token.type == type
+        end
     end
 
     # moves to the next token
@@ -68,9 +70,13 @@ class Parser
         when :print
             node = parse_print()
         when :identifier
-            node = parse_identifier()
+            if @tokens[@position + 1]&.type == :assign
+                node = parse_assign()
+            else
+                node = parse_identifier()
+            end
         when :lbrace
-            node parse_block()
+            node = parse_block()
         else
             node = parse_expr()
         end
@@ -90,7 +96,7 @@ class Parser
         token = current_token()
         name = token.src
         advance()
-        expect(:equal_equal)
+        expect(:assign)
         expr = parse_expr()
         Misc::Assign_state.new(Misc::Var_reference.new(name), expr)
     end
@@ -200,7 +206,7 @@ class Parser
                 left = Divide.new(left, right)
             when :exponent
                 left = Exponent.new(left, right)
-            when :Modulo
+            when :modulo
                 left = Modulo.new(left, right)
             end
         end
@@ -214,9 +220,9 @@ class Parser
             advance()
             expr = parse_level6
             return case operator.type()
-                when :neg then Negation.new(expr)
-                when :minus then Logical::Not.new(expr)
-                when :right_shift then Bitwise::Not.new(expr)
+                when :neg then Operation::Negation.new(expr)
+                when :logical_not then Logical::Not.new(expr)
+                when :bitwise_not then Bitwise::Not.new(expr)
             end
         else
             parse_levelN
