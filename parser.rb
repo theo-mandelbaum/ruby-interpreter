@@ -10,6 +10,7 @@ class Parser
 
     # entry point, starts parsing from <program> or <expr>
     def parse()
+        parse_program()
     end
 
     # checks if the current token is of a given type
@@ -24,11 +25,16 @@ class Parser
         if @position < @tokens.length
             @position += 1
         end
-        return token
+        token
     end
 
     # checks the current token for a specific type
     def expect(type)
+        token = current_token()
+        if token.type != type
+            error("Expected #{type}, got #{token.type}")
+        end
+        advance()
     end
 
     # returns the current token
@@ -38,51 +44,81 @@ class Parser
 
     # throws an error
     def error(message)
+        raise "Error at position #{@position}: #{message}"
     end
 
     # each nonterminal from the grammar needs a method
     def parse_program()
-        return parse_block()
+        parse_block()
     end
 
     def parse_block()
+        expect(:lbrace)
+        stmts = []
+        while !has(:rbrace) && @position < @tokens.length
+            stmts << parse_stmt()
+        end
+        expect(:rbrace)
+        Misc::Block.new(stmts)
     end
 
     def parse_stmt()
+        token = current_token()
+        case token.type
+        when :print
+            node = parse_print()
+        when :identifier
+            node = parse_identifier()
+        when :lbrace
+            node parse_block()
+        else
+            node = parse_expr()
+        end
+        if token != :lbrace
+            expect(:semicolon)
+        end
+        node
     end
 
     def parse_print()
+        advance()
+        expr = parse_expr()
+        Misc::Print.new(expr)
     end
 
     def parse_assign()
+        token = current_token()
+        name = token.src
+        advance()
+        expect(:equal_equal)
+        expr = parse_expr()
+        Misc::Assign_state.new(Misc::Var_reference.new(name), expr)
     end
 
     def parse_expr()
-        return parse_level0()
+        parse_level0()
     end
 
     def parse_level0()
         left = parse_level1()
         while has(:logical_or)
-            operator = current_token()
             advance()
             right = parse_level1()
             left = Logical::Or.new(left, right)
         end
 
-        return left
+        left
     end
 
     def parse_level1()
         left = parse_level2()
         while has(:logical_and)
-            operator = current_token()
             advance()
             right = parse_level2()
             left = Logical::And.new(left, right)
         end
 
-        return left
+        left
     end
 
     def parse_level2()
@@ -101,7 +137,7 @@ class Parser
             end
         end
 
-        return left
+        left
     end
 
     def parse_level3()
@@ -127,7 +163,7 @@ class Parser
             end
         end
 
-        return left
+        left
     end
 
     def parse_level4()
@@ -148,7 +184,7 @@ class Parser
             end
         end
 
-        return left
+        left
     end
 
     def parse_level5()
@@ -169,58 +205,102 @@ class Parser
             end
         end
 
-        return left
+        left
     end
 
     def parse_level6()
-        left = parse_levelN()
-        while has(:neg) || has(:logical_not) || has(:bitwise_not)
+        if has(:neg) || has(:logical_not) || has(:bitwise_not)
             operator = current_token()
             advance()
-            case operator.type()
-            when :neg
-                left = Negation.new(left)
-            when :minus
-                left = Logical::Not.new(left)
-            when :right_shift
-                left = Bitwise::Not.new(left)
+            expr = parse_level6
+            return case operator.type()
+                when :neg then Negation.new(expr)
+                when :minus then Logical::Not.new(expr)
+                when :right_shift then Bitwise::Not.new(expr)
             end
+        else
+            parse_levelN
         end
-
-        return left
     end
 
     def parse_levelN()
-        left = parse_int()
-        while has(:neg) || has(:logical_not) || has(:bitwise_not)
-            operator = current_token()
+        token = current_token()
+        case token.type
+        when :int
+            parse_int()
+        when :float
+            parse_float()
+        when :bool
+            parse_bool()
+        when :string
+            parse_string()
+        when :identifier
+            parse_identifier()
+        when :lparen
             advance()
-            case operator.type()
-            when :neg
-                left = Negation.new(left)
-            when :minus
-                left = Logical::Not.new(left)
-            when :right_shift
-                left = Bitwise::Not.new(left)
-            end
+            expr = parse_expr()
+            expect(:rparen)
+            expr
+        when :Float_to_int
+            advance()
+            expect(:lparen)
+            expr = parse_expr()
+            expect(:rparen)
+            Casting::Float_to_int.new(expr)
+        when :Int_to_float
+            advance()
+            expect(:lparen)
+            expr = parse_expr()
+            expect(:rparen)
+            Casting::Int_to_float.new(expr)
+        else
+            error("Unexpected token #{token.type}")
         end
-
-        return left
     end
 
     def parse_int()
+        token = current_token()
+        if token.type != :int
+            error("Expected integer")
+        end
+        advance()
+        Primitive::Int.new(token.src.to_i, token.start_idx, token.end_idx)
     end
 
     def parse_float()
+        token = current_token()
+        if token.type != :float
+            error("Expected float")
+        end
+        advance()
+        Primitive::Float.new(token.src.to_f, token.start_idx, token.end_idx)
     end
 
     def parse_bool()
+        token = current_token()
+        if token.type != :bool
+            error("Expected boolean")
+        end
+        advance()
+        Primitive::Bool.new(token.src == "true", token.start_idx, token.end_idx)
     end
 
     def parse_string()
+        token = current_token()
+        if token.type != :string
+            error("Expected string")
+        end
+        advance()
+        Primitive::String.new(token.src, token.start_idx, token.end_idx)
     end
 
     def parse_identifier()
+        token = current_token()
+        if token.type != :identifier
+            error("Expected identifier")
+        end
+        advance()
+        Misc::Var_reference.new(token.src, token.start_idx, token.end_idx)
     end
 
 end
