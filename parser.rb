@@ -1,5 +1,5 @@
-require_relative '../abstractions.rb'
-require_relative '../evaluator.rb'
+require_relative 'abstractions'
+require_relative 'evaluator'
 
 class Parser
 
