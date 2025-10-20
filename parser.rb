@@ -51,7 +51,15 @@ class Parser
 
     # each nonterminal from the grammar needs a method
     def parse_program()
-        parse_block()
+        stmts = []
+        if has(:lbrace)
+            parse_block()
+        else
+            while @position < @tokens.length
+                stmts << parse_stmt()
+            end
+            Misc::Block.new(stmts)
+        end
     end
 
     def parse_block()
@@ -77,12 +85,11 @@ class Parser
             end
         when :lbrace
             node = parse_block()
+            node
         else
             node = parse_expr()
         end
-        if token != :lbrace
-            expect(:semicolon)
-        end
+        expect(:semicolon)
         node
     end
 
@@ -215,12 +222,12 @@ class Parser
     end
 
     def parse_level6()
-        if has(:neg) || has(:logical_not) || has(:bitwise_not)
+        if has(:minus) || has(:logical_not) || has(:bitwise_not)
             operator = current_token()
             advance()
             expr = parse_level6
             return case operator.type()
-                when :neg then Operation::Negation.new(expr)
+                when :minus then Operation::Negation.new(expr)
                 when :logical_not then Logical::Not.new(expr)
                 when :bitwise_not then Bitwise::Not.new(expr)
             end
