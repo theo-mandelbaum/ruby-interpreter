@@ -474,7 +474,7 @@ class Evaluator
 
     def visit_block(node)
         # Loop through all the statements of a block and evaluate them
-        result = nil
+        result = Primitive::Null.new(nil, node.start_idx, node.end_idx)
         node.node.each do |item|
             result = item.visit(self)
         end

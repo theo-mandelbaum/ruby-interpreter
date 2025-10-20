@@ -16,9 +16,8 @@ class Parser
     # checks if the current token is of a given type
     def has(type)
         token = current_token()
-        if token != nil
-            token.type == type
-        end
+        return false if token.nil?
+        token.type == type
     end
 
     # moves to the next token
@@ -33,7 +32,9 @@ class Parser
     # checks the current token for a specific type
     def expect(type)
         token = current_token()
-        if token.type != type
+        if token.nil?
+            error("Expected #{type}, but reached end of input")
+        elsif token.type != type
             error("Expected #{type}, got #{token.type}")
         end
         advance()
@@ -105,7 +106,7 @@ class Parser
         advance()
         expect(:assign)
         expr = parse_expr()
-        Misc::Assign_state.new(Misc::Var_reference.new(name), expr, token.start_idx, expr.end_idx)
+        Misc::Assign_state.new(Misc::Var_reference.new(name, token.start_idx, token.end_idx), expr, token.start_idx, expr.end_idx)
     end
 
     def parse_expr()

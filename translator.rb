@@ -1,4 +1,24 @@
 class Translator
+    def visit_int(node)
+        "#{node.value}"
+    end
+
+    def visit_float(node)
+        "#{node.value}"
+    end
+
+    def visit_bool(node)
+        "#{node.value}"
+    end
+
+    def visit_string(node)
+        "#{node.value}"
+    end
+
+    def visit_null(node)
+        "null"
+    end
+
     def visit_add(node)
         "#{node.left_node.visit(self)} + #{node.right_node.visit(self)}"
     end

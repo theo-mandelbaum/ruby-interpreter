@@ -3,151 +3,35 @@ require_relative '../lexer/lexer'
 require_relative '../abstractions'
 
 # Simple command-line parser tester
-puts "=== Parser Test Suite ==="
+puts "=== Parser Tests ==="
 puts
 
-# Predefined test cases
+# Programs to test based on your video instructions
 test_cases = {
-  "1" => {
-    name: "Integer literal: 123",
-    input: "123"
-  },
-  "2" => {
-    name: "Float literal: 3.14",
-    input: "3.14"
-  },
-  "3" => {
-    name: "Boolean literals: true false",
-    input: "true"
-  },
-  "4" => {
-    name: "String literal: \"hello\"",
-    input: '"hello"'
-  },
-  "5" => {
-    name: "Null literal: null",
-    input: "null"
-  },
-  "6" => {
-    name: "Identifier: variable",
-    input: "variable"
-  },
-  "7" => {
-    name: "Addition: 2 + 3",
-    input: "2 + 3"
-  },
-  "8" => {
-    name: "Subtraction: 5 - 2",
-    input: "5 - 2"
-  },
-  "9" => {
-    name: "Multiplication: 3 * 4",
-    input: "3 * 4"
-  },
-  "10" => {
-    name: "Division: 8 / 2",
-    input: "8 / 2"
-  },
-  "11" => {
-    name: "Modulo: 7 % 3",
-    input: "7 % 3"
-  },
-  "12" => {
-    name: "Exponentiation: 2 ** 3",
-    input: "2 ** 3"
-  },
-  "13" => {
-    name: "Logical AND: true && false",
-    input: "true && false"
-  },
-  "14" => {
-    name: "Logical OR: true || false",
-    input: "true || false"
-  },
-  "15" => {
-    name: "Logical NOT: !true",
-    input: "!true"
-  },
-  "16" => {
-    name: "Equality: 5 == 5",
-    input: "5 == 5"
-  },
-  "17" => {
-    name: "Inequality: 5 != 3",
-    input: "5 != 3"
-  },
-  "18" => {
-    name: "Less than: 3 < 5",
-    input: "3 < 5"
-  },
-  "19" => {
-    name: "Greater than: 5 > 3",
-    input: "5 > 3"
-  },
-  "20" => {
-    name: "Bitwise AND: 5 & 3",
-    input: "5 & 3"
-  },
-  "21" => {
-    name: "Bitwise OR: 5 | 3",
-    input: "5 | 3"
-  },
-  "22" => {
-    name: "Bitwise XOR: 5 ^ 3",
-    input: "5 ^ 3"
-  },
-  "23" => {
-    name: "Bitwise NOT: ~5",
-    input: "~5"
-  },
-  "24" => {
-    name: "Left shift: 5 << 2",
-    input: "5 << 2"
-  },
-  "25" => {
-    name: "Right shift: 5 >> 2",
-    input: "5 >> 2"
-  },
-  "26" => {
-    name: "Negation: -5",
-    input: "-5"
-  },
-  "27" => {
-    name: "Double negation: --5",
-    input: "--5"
-  },
-  "28" => {
-    name: "Grouping: (2 + 3)",
-    input: "(2 + 3)"
-  },
-  "29" => {
-    name: "Nested grouping: ((2 + 3) * 4)",
-    input: "((2 + 3) * 4)"
-  },
-  "30" => {
-    name: "Assignment: x = 5;",
-    input: "x = 5;"
-  },
-  "31" => {
-    name: "Print statement: print 42;",
-    input: "print 42;"
-  },
-  "32" => {
-    name: "Block: { x = 5; print x; }",
-    input: "{ x = 5; print x; }"
-  },
-  "33" => {
-    name: "Complex expression: 2 + 3 > 4 && true",
-    input: "2 + 3 > 4 && true"
-  },
-  "34" => {
-    name: "Precedence test: 2 + 3 * 4",
-    input: "2 + 3 * 4"
-  },
-  "35" => {
-    name: "Logical precedence: true || false && true",
-    input: "true || false && true"
-  }
+  # Arithmetic programs
+  "1" => { name: "Arithmetic: print 5 + 2", input: "print 5 + 2;" },
+  "2" => { name: "Arithmetic: print 10 * 6 - 10 % 4", input: "print 10 * 6 - 10 % 4;" },
+  "3" => { name: "Arithmetic: print (5 + 2) * 3 % 4", input: "print (5 + 2) * 3 % 4;" },
+  "4" => { name: "Arithmetic: print ~6", input: "print ~6;" },
+  "5" => { name: "Arithmetic: print 2 ** 9", input: "print 2 ** 9;" },
+  "6" => { name: "Arithmetic: print 45 & ---(1 + 3)", input: "print 45 & ---(1 + 3);" },
+  "7" => { name: "Arithmetic: 9 << 1", input: "9 << 1;" },
+
+  # Logic programs
+  "8" => { name: "Logic: print 8 >= 7 + 1", input: "print 8 >= 7 + 1;" },
+  "9" => { name: "Logic: print !!!!false", input: "print !!!!false;" },
+  "10" => { name: "Logic: print true || !false", input: "print true || !false;" },
+  "11" => { name: "Logic: print (5 > 3) && !(2 > 8)", input: "print (5 > 3) && !(2 > 8);" },
+
+  # Variables programs
+  "12" => { name: "Variables: x = 5", input: "x = 5;" },
+  "13" => { name: "Variables: print x + x * x", input: "print x + x * x;" },
+  "14" => { name: "Variables: x = 999", input: "x = 999;" },
+  "15" => { name: "Variables: print x", input: "print x;" },
+
+  # Optional malformed code examples
+  "16" => { name: "Malformed: missing semicolon", input: "print 5 + 2" },
+  "17" => { name: "Malformed: unexpected token", input: "print +" }
 }
 
 def run_parser_test(input, test_name)
@@ -201,5 +85,5 @@ elsif test_cases[ARGV[0]]
   test = test_cases[num]
   run_parser_test(test[:input], "#{num}. #{test[:name]}")
 else
-  puts "Invalid test number. Use 1-35, 'all', or 'custom \"input\"'"
+  puts "Invalid test number. Use 1-17, 'all', or 'custom \"input\"'"
 end
