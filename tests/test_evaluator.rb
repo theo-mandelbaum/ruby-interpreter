@@ -1,5 +1,5 @@
-require_relative 'abstractions'
-require_relative 'evaluator'
+require_relative '../abstractions'
+require_relative '../evaluator'
 
 # Create evaluator
 evaluator = Evaluator.new
