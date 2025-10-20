@@ -150,7 +150,7 @@ class Lexer
             capture
           end
           value = @captured
-          type = value.include?('.') ? :float : :integer
+          type = value.include?('.') ? :float : :int
           tokens << Misc::Token.new(type, value, start_index, @position - 1)
 
         elsif current_char =~ /[A-Za-z_]/

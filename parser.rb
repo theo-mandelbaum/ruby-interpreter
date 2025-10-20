@@ -155,17 +155,17 @@ class Parser
             right = parse_level4()
             case operator.type()
             when :greater_than
-                left = Greater_than.new(left, right)
+                left = Relational::Greater_than.new(left, right)
             when :greater_equal
-                left = Greater_than_or_equal.new(left, right)
+                left = Relational::Greater_than_or_equal.new(left, right)
             when :less_than
-                left = Less_than.new(left, right)
+                left = Relational::Less_than.new(left, right)
             when :less_equal
-                left = Less_than_or_equal.new(left, right)
+                left = Relational::Less_than_or_equal.new(left, right)
             when :not_equal
-                left = Not_equals.new(left, right)
+                left = Relational::Not_equals.new(left, right)
             when :equal_equal
-                left = Equals.new(left, right)
+                left = Relational::Equals.new(left, right)
             end
         end
 
@@ -180,13 +180,13 @@ class Parser
             right = parse_level5()
             case operator.type()
             when :plus
-                left = Add.new(left, right)
+                left = Operation::Add.new(left, right)
             when :minus
-                left = Subtract.new(left, right)
+                left = Operation::Subtract.new(left, right)
             when :right_shift
-                left = Right_shift.new(left, right)
+                left = Bitwise::Right_shift.new(left, right)
             when :left_shift
-                left = Left_shift.new(left, right)
+                left = Bitwise::Left_shift.new(left, right)
             end
         end
 
@@ -201,13 +201,13 @@ class Parser
             right = parse_level6()
             case operator.type()
             when :multiply
-                left = Multiply.new(left, right)
+                left = Operation::Multiply.new(left, right)
             when :divide
-                left = Divide.new(left, right)
+                left = Operation::Divide.new(left, right)
             when :exponent
-                left = Exponent.new(left, right)
+                left = Operation::Exponent.new(left, right)
             when :modulo
-                left = Modulo.new(left, right)
+                left = Operation::Modulo.new(left, right)
             end
         end
 
