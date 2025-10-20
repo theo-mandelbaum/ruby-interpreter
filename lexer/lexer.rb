@@ -32,6 +32,7 @@ class Lexer
         tokens << create_token(:minus, '-', start_index)
 
       when '*'
+        # Factor out a capture.
         if @text[@position + 1] == '*'
           capture; capture
           tokens << create_token(:exponent, '**', start_index)
@@ -50,6 +51,7 @@ class Lexer
 
       # Relational
       when '<'
+        # You did factor one out here.
         capture
         if @text[@position] == '='
           capture
@@ -146,6 +148,8 @@ class Lexer
       # Literals
       else
         if has_digit
+          # This logic means that the lexer will parse 1.2.3.4.5.6 as a single
+          # float literal.
           while has_digit || @text[@position] == '.'
             capture
           end
@@ -169,6 +173,7 @@ class Lexer
 
         elsif current_char == '"'
           capture
+          # What happens if there isn't a closing quotation mark?
           while @position < @text.length && @text[@position] != '"'
             capture
           end
@@ -204,6 +209,7 @@ class Lexer
   def create_token(type, src, start_index)
     Misc::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
   end
+
 
   def emit_token(token)
     # Not sure what to do here

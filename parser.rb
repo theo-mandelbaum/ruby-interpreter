@@ -16,6 +16,7 @@ class Parser
     # checks if the current token is of a given type
     def has(type)
         token = current_token()
+        # Join the two criteria together.
         return false if token.nil?
         token.type == type
     end
@@ -136,6 +137,9 @@ class Parser
     end
 
     def parse_level2()
+        # This method demonstrates the recursive descent pattern for
+        # left-associative operators nicely: grab the left operand from the
+        # rung below, and loop through to collect up right operands as needed.
         left = parse_level3()
         while has(:bitwise_or) || has(:bitwise_and) || has(:bitwise_xor)
             operator = current_token()
@@ -213,6 +217,9 @@ class Parser
             when :divide
                 left = Operation::Divide.new(left, right, left.start_idx, right.end_idx)
             when :exponent
+                # Exponentiation is right-associative, but this code makes it
+                # left-associative. You want to allow further exponents in the
+                # right operand.
                 left = Operation::Exponent.new(left, right, left.start_idx, right.end_idx)
             when :modulo
                 left = Operation::Modulo.new(left, right, left.start_idx, right.end_idx)
@@ -276,6 +283,8 @@ class Parser
 
     def parse_int()
         token = current_token()
+        # Don't you call this method only if you've already tested that an int
+        # is up next?
         if token.type != :int
             error("Expected integer")
         end
