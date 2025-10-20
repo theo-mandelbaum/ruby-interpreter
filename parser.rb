@@ -58,7 +58,7 @@ class Parser
             while @position < @tokens.length
                 stmts << parse_stmt()
             end
-            Misc::Block.new(stmts)
+            Misc::Block.new(stmts, stmts[0].start_idx, stmts[stmts.length - 1].end_idx)
         end
     end
 
@@ -69,7 +69,7 @@ class Parser
             stmts << parse_stmt()
         end
         expect(:rbrace)
-        Misc::Block.new(stmts)
+        Misc::Block.new(stmts, stmts[0].start_idx - 2, stmts[stmts.length - 1].end_idx + 2)
     end
 
     def parse_stmt()
@@ -96,7 +96,7 @@ class Parser
     def parse_print()
         advance()
         expr = parse_expr()
-        Misc::Print.new(expr)
+        Misc::Print.new(expr, expr.start_idx - 6, expr.end_idx + 1)
     end
 
     def parse_assign()
@@ -105,7 +105,7 @@ class Parser
         advance()
         expect(:assign)
         expr = parse_expr()
-        Misc::Assign_state.new(Misc::Var_reference.new(name), expr)
+        Misc::Assign_state.new(Misc::Var_reference.new(name), expr, token.start_idx, expr.end_idx)
     end
 
     def parse_expr()
