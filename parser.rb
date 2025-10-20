@@ -117,7 +117,7 @@ class Parser
         while has(:logical_or)
             advance()
             right = parse_level1()
-            left = Logical::Or.new(left, right)
+            left = Logical::Or.new(left, right, left.start_idx, right.end_idx)
         end
 
         left
@@ -128,7 +128,7 @@ class Parser
         while has(:logical_and)
             advance()
             right = parse_level2()
-            left = Logical::And.new(left, right)
+            left = Logical::And.new(left, right, left.start_idx, right.end_idx)
         end
 
         left
@@ -142,11 +142,11 @@ class Parser
             right = parse_level3()
             case operator.type()
             when :bitwise_and
-                left = Bitwise::And.new(left, right)
+                left = Bitwise::And.new(left, right, left.start_idx, right.end_idx)
             when :bitwise_or
-                left = Bitwise::Or.new(left, right)
+                left = Bitwise::Or.new(left, right, left.start_idx, right.end_idx)
             when :bitwise_xor
-                left = Bitwise::Xor.new(left, right)
+                left = Bitwise::Xor.new(left, right, left.start_idx, right.end_idx)
             end
         end
 
@@ -162,17 +162,17 @@ class Parser
             right = parse_level4()
             case operator.type()
             when :greater_than
-                left = Relational::Greater_than.new(left, right)
+                left = Relational::Greater_than.new(left, right, left.start_idx, right.end_idx)
             when :greater_equal
-                left = Relational::Greater_than_or_equal.new(left, right)
+                left = Relational::Greater_than_or_equal.new(left, right, left.start_idx, right.end_idx)
             when :less_than
-                left = Relational::Less_than.new(left, right)
+                left = Relational::Less_than.new(left, right, left.start_idx, right.end_idx)
             when :less_equal
-                left = Relational::Less_than_or_equal.new(left, right)
+                left = Relational::Less_than_or_equal.new(left, right, left.start_idx, right.end_idx)
             when :not_equal
-                left = Relational::Not_equals.new(left, right)
+                left = Relational::Not_equals.new(left, right, left.start_idx, right.end_idx)
             when :equal_equal
-                left = Relational::Equals.new(left, right)
+                left = Relational::Equals.new(left, right, left.start_idx, right.end_idx)
             end
         end
 
@@ -187,13 +187,13 @@ class Parser
             right = parse_level5()
             case operator.type()
             when :plus
-                left = Operation::Add.new(left, right)
+                left = Operation::Add.new(left, right, left.start_idx, right.end_idx)
             when :minus
-                left = Operation::Subtract.new(left, right)
+                left = Operation::Subtract.new(left, right, left.start_idx, right.end_idx)
             when :right_shift
-                left = Bitwise::Right_shift.new(left, right)
+                left = Bitwise::Right_shift.new(left, right, left.start_idx, right.end_idx)
             when :left_shift
-                left = Bitwise::Left_shift.new(left, right)
+                left = Bitwise::Left_shift.new(left, right, left.start_idx, right.end_idx)
             end
         end
 
@@ -208,13 +208,13 @@ class Parser
             right = parse_level6()
             case operator.type()
             when :multiply
-                left = Operation::Multiply.new(left, right)
+                left = Operation::Multiply.new(left, right, left.start_idx, right.end_idx)
             when :divide
-                left = Operation::Divide.new(left, right)
+                left = Operation::Divide.new(left, right, left.start_idx, right.end_idx)
             when :exponent
-                left = Operation::Exponent.new(left, right)
+                left = Operation::Exponent.new(left, right, left.start_idx, right.end_idx)
             when :modulo
-                left = Operation::Modulo.new(left, right)
+                left = Operation::Modulo.new(left, right, left.start_idx, right.end_idx)
             end
         end
 
@@ -227,9 +227,9 @@ class Parser
             advance()
             expr = parse_level6
             return case operator.type()
-                when :minus then Operation::Negation.new(expr)
-                when :logical_not then Logical::Not.new(expr)
-                when :bitwise_not then Bitwise::Not.new(expr)
+                when :minus then Operation::Negation.new(expr, operator.start_idx, expr.end_idx)
+                when :logical_not then Logical::Not.new(expr, operator.start_idx, expr.end_idx)
+                when :bitwise_not then Bitwise::Not.new(expr, operator.start_idx, expr.end_idx)
             end
         else
             parse_levelN
