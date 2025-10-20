@@ -54,11 +54,13 @@
            | <bool>
            | <string>
            | <identifier>
+           | <null>
            | "(" <expr> ")" ;
 
 <cast> ::= "int" "(" <expr> ")"
           | "float" "(" <expr> ")"
 
+<null> ::= "null" ;
 <int> ::= [0-9]+ ;
 <float> ::= [0-9]+ "." [0-9]+ ;
 <bool> ::= "true" | "false" ;

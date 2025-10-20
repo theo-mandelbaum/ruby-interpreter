@@ -249,6 +249,8 @@ class Parser
             parse_string()
         when :identifier
             parse_identifier()
+        when :null
+            parse_null()
         when :lparen
             advance()
             expr = parse_expr()
@@ -314,6 +316,15 @@ class Parser
         end
         advance()
         Misc::Var_reference.new(token.src, token.start_idx, token.end_idx)
+    end
+
+    def parse_null()
+        token = current_token()
+        if token.type != :null
+            error("Expected null")
+        end
+        advance()
+        Primitive::Null.new(nil, token.start_idx, token.end_idx)
     end
 
 end
