@@ -521,7 +521,7 @@ end
 
 module Tokenization
         class Token
-        attr_accessor :type, :src, :start, :end, :start_idx, :end_idx
+        attr_accessor :type, :src, :start_idx, :end_idx
 
         def initialize(type, src, start_idx = nil, end_idx = nil)
             @type = type
