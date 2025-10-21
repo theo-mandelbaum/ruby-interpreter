@@ -202,7 +202,7 @@ class Lexer
   end
 
   def create_token(type, src, start_index)
-    Misc::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
+    Tokenization::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
   end
 
   def emit_token(token)

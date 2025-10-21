@@ -516,15 +516,16 @@ module Misc
             end
         end
     end
+end
 
-    class Token
+
+module Tokenization
+        class Token
         attr_accessor :type, :src, :start, :end, :start_idx, :end_idx
 
-        def initialize(type, src, start, ending, start_idx = nil, end_idx = nil)
+        def initialize(type, src, start_idx = nil, end_idx = nil)
             @type = type
             @src = src
-            @start = start
-            @end = ending
             @start_idx = start_idx
             @end_idx = end_idx
         end
