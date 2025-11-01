@@ -32,11 +32,11 @@ class Lexer
         tokens << create_token(:minus, '-', start_index)
 
       when '*'
-        if @text[@position + 1] == '*'
-          capture; capture
+        capture
+        if @text[@position] == '*'
+          capture
           tokens << create_token(:exponent, '**', start_index)
         else
-          capture
           tokens << create_token(:multiply, '*', start_index)
         end
 
@@ -146,8 +146,17 @@ class Lexer
       # Literals
       else
         if has_digit
-          while has_digit || @text[@position] == '.'
-            capture
+          dot_count = 0
+          while (@position < @text.length) && (has_digit || @text[@position] == '.')
+            if @text[@position] == '.'
+              dot_count += 1
+              capture
+              if dot_count > 1
+                raise "LexerError: invalid numeric literal starting at #{start_index} (multiple dots)"
+              end
+            else
+              capture
+            end
           end
           value = @captured
           type = value.include?('.') ? :float : :int
@@ -172,7 +181,10 @@ class Lexer
           while @position < @text.length && @text[@position] != '"'
             capture
           end
-          capture if @text[@position] == '"'
+          if @position >= @text.length
+            raise "LexerError: unterminated string starting at #{start_index}"
+          end
+          capture
           str_value = @captured[1..-2]
           tokens << create_token(:string, str_value, start_index)
 
@@ -202,7 +214,7 @@ class Lexer
   end
 
   def create_token(type, src, start_index)
-    Tokenization::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
+    Misc::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
   end
 
   def emit_token(token)
