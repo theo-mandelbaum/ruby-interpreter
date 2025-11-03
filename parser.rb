@@ -16,8 +16,7 @@ class Parser
     # checks if the current token is of a given type
     def has(type)
         token = current_token()
-        return false if token.nil?
-        token.type == type
+        token && token.type == type
     end
 
     # moves to the next token
@@ -203,7 +202,7 @@ class Parser
 
     def parse_level5()
         left = parse_level6()
-        while has(:multiply) || has(:divide) || has(:exponent) || has(:modulo)
+        while has(:multiply) || has(:divide) || has(:modulo)
             operator = current_token()
             advance()
             right = parse_level6()
@@ -212,13 +211,10 @@ class Parser
                 left = Operation::Multiply.new(left, right, left.start_idx, right.end_idx)
             when :divide
                 left = Operation::Divide.new(left, right, left.start_idx, right.end_idx)
-            when :exponent
-                left = Operation::Exponent.new(left, right, left.start_idx, right.end_idx)
             when :modulo
                 left = Operation::Modulo.new(left, right, left.start_idx, right.end_idx)
             end
         end
-
         left
     end
 
@@ -232,9 +228,19 @@ class Parser
                 when :logical_not then Logical::Not.new(expr, operator.start_idx, expr.end_idx)
                 when :bitwise_not then Bitwise::Not.new(expr, operator.start_idx, expr.end_idx)
             end
-        else
-            parse_levelN
         end
+
+        left = parse_levelN
+
+        # Added right associative handling for exponent in level6
+        # This way, it takes higher precedence than level5
+        if has(:exponent)
+            advance()
+            right = parse_level6()
+            return Operation::Exponent.new(left, right, left.start_idx, right.end_idx)
+        end
+
+        left
     end
 
     def parse_levelN()
