@@ -1,68 +1,51 @@
-<program> ::= <block> | <stmt> ;
-<block> ::= "{" [<stmt_list>] "}" ;
-<stmt_list> ::= { <stmt> } ;
+program = block ;
 
-<stmt> ::= <print> ";"
-         | <assign> ";"
-         | <expr> ";"
-         | <block> ;
+block = stmt* ;
 
-<print> ::= "print" <expr> ;
-<assign> ::= <identifier> "=" <expr> ;
+stmt = ID "=" expr ";"
+         | "print" expr ";"
+         | expr ";" ;
 
-<expr> ::= <level0> ;
+expr = level0 ;
 
-<level0> ::= <level1>
-           | <level0> "||" <level1> ;
+level0 = level1 ( "||" level1 )* ;
 
-<level1> ::= <level2>
-           | <level1> "&&" <level2> ;
+level1 = level2 ( "&&" level2)* ;
 
-<level2> ::= <level3>
-           | <level2> "|" <level3>
-           | <level2> "^" <level3>
-           | <level2> "&" <level3> ;
+level2 = level3 ( ( "==" | "!=" ) level3 )* ;
 
-<level3> ::= <level4>
-           | <level3> "<" <level4>
-           | <level3> "<=" <level4>
-           | <level3> ">" <level4>
-           | <level3> ">=" <level4>
-           | <level3> "!=" <level4>
-           | <level3> "==" <level4> ;
+level3 = level4 ( ( ">" | "<" | ">=" | "<=" ) level4 )* ;
 
-<level4> ::= <level5>
-           | <level4> "<<" <level5>
-           | <level4> ">>" <level5>
-           | <level4> "+" <level5>
-           | <level4> "-" <level5> ;
+level4 = level5 ( "|" level5 )* ;
 
-<level5> ::= <level6>
-           | <level5> "*" <level6>
-           | <level5> "/" <level6>
-           | <level5> "**" <level6>
-           | <level5> "%" <level6> ;
+level5 = level6 ( "^" level6 )* ;
 
-<level6> ::= <levelN>
-           | "-" <level6>
-           | "!" <level6>
-           | "~" <level6> ;
+level6 = level7 ( "&" level7 )* ;
 
-<levelN> ::= <int>
-           | <float>
-           | <cast>
-           | <bool>
-           | <string>
-           | <identifier>
-           | <null>
-           | "(" <expr> ")" ;
+level7 = level8 ( ( "<<" | ">>" ) level8 )* ;
 
-<cast> ::= "int" "(" <expr> ")"
-          | "float" "(" <expr> ")"
+level8 = level9 ( ( "+" | "-" ) level9 )* ;
 
-<null> ::= "null" ;
-<int> ::= [0-9]+ ;
-<float> ::= [0-9]+ "." [0-9]+ ;
-<bool> ::= "true" | "false" ;
-<string> ::= "\"" [^"]* "\"" ;
-<identifier> ::= [a-zA-Z_][a-zA-Z0-9_]* ;
+level9 = level10 ( ( "*" | "/" | "%" ) level10 ) ;
+
+level10 = level11 ( "**" level11 )* ;
+
+level11 = ( "-" | "!" | "~" ) levelN | levelN ;
+
+levelN = INT
+       | FLOAT
+       | BOOL
+       | STRING
+       | ID
+       | NULL
+       | "(" expr ")"
+       | cast ;
+
+cast = "int" "(" expr ")" | "float" "(" expr ")" ;
+
+NULL = "null" ;
+INT = [0-9]+ ;
+FLOAT = [0-9]+ "." [0-9]+ ;
+BOOL = "true" | "false" ;
+STRING = "\"" [^"]* "\"" ;
+ID = [a-zA-Z_][a-zA-Z0-9_]* ;
