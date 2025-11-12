@@ -84,7 +84,7 @@ begin
         end
 
         a, b = input.split(" ").map(&:to_i)
-        example_cases << [a, b, "-", "-"]
+        example_cases << [a, b, "-", "-"].dup
         draw_table.call(example_cases)
 
         # Get users code
@@ -100,13 +100,10 @@ begin
         # Run users code
         example_cases.each_with_index do |row, index|
             begin
-                val1 = row[0]
-                val2 = row[1]
+                latest_index = example_cases.length - 1
+                val1, val2 = example_cases[latest_index][0..1]
                 result = eval(user_code.join("\n"))
-                example_cases[index][-1] = result
-
-                output_win.setpos(2, 1)
-                output_win.clrtoeol
+                example_cases[latest_index][-1] = result
             rescue => e
                 example_cases[index][-1] = "Error"
                 output_win.setpos(2, 1)
