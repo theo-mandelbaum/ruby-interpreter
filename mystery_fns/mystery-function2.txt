@@ -1,0 +1,11 @@
+Int Int
+num = a ** b
+return 0 if num == 0
+return 1 if num == 1
+arr = Array.new(num, 0)
+arr[0] = 0
+arr[1] = 1
+(2..num - 1).each do |i| 
+    arr[i] = arr[i-1] + arr[i-2]
+end
+arr[num]
