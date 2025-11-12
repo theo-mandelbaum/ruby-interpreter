@@ -5,38 +5,39 @@ include Curses
 # Initialize Curses
 init_screen
 start_color
-curs_set(1)   # Make the cursor visible
-cbreak         # Disable line buffering
-stdscr.keypad(true) # Enable arrow keys, etc.
+curs_set(1)
+cbreak
+stdscr.keypad(true)
 
 begin
+    stdscr.clear
     # Draw a border around the whole screen
     stdscr.box('|', '-')
-    stdscr.setpos(1, 2)
-    stdscr.addstr("Mystery Function: ")
 
     # Take a file from the command line
     mystery_file = ARGV[0] || "No file provided"
-    stdscr.setpos(3, 2)
-    stdscr.addstr("Mystery function file name: #{mystery_file}")
-    stdscr.refresh
+
+    lines = []
+    if File.exist?(mystery_file)
+        lines = File.readlines(mystery_file).map(&:chomp)
+    end
 
     # Draw a table of parameter return cases
-    table_top = 5
+    table_top = 2
     table_left = 2
     col_widths = [6, 6, 10, 10]
     headers = ["a", "b", "expected", "actual"]
-    x = table_left
 
+    example_cases = [
+        [4, 10, 7, "-"],
+    ]
+
+    x = table_left
     headers.each_with_index do |h, i|
         stdscr.setpos(table_top, x)
         stdscr.addstr(h.center(col_widths[i]))
         x += col_widths[i]
     end
-
-    example_cases = [
-        [1, 2, 3, "-"],
-    ]
 
     draw_table = lambda do |cases|
         cases.each_with_index do |row, i|
@@ -52,21 +53,70 @@ begin
 
     draw_table.call(example_cases)
 
-    # Input a new parameter return case
-    stdscr.setpos(table_top + example_cases.size + 2, 2)
-    stdscr.addstr("Enter new parameters separated by spaces: ")
-    stdscr.refresh
+    # Code box area
+    code_top = table_top + example_cases.size + 3
+    code_height = 5
+    code_width = 50
+    code_win = Window.new(code_height, code_width, code_top, 2)
+    code_win.box('|', '-')
+    code_win.setpos(1, 1)
+    code_win.addstr("Enter your code here:")
+    code_win.refresh
 
-    input = stdscr.getstr
-    a, b = input.split(" ")
-    a = a.to_i
-    b = b.to_i
+    # Output area
+    output_top = code_top + code_height + 1
+    output_win = Window.new(code_height, code_width, output_top, 2)
+    output_win.box('|', '-')
+    output_win.setpos(1, 1)
+    output_win.addstr("Entered code output / errors:")
+    output_win.refresh
 
-    example_cases << [a, b, "-", "-"]
-    draw_table.call(example_cases)
+    # Input loop for multiple tries
+    loop do
+        # Get new params
+        stdscr.setpos(1, 2)
+        stdscr.clrtoeol
+        stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
+        stdscr.refresh
+        input = stdscr.getstr
+        if input.strip.downcase == 'q'
+            break
+        end
 
-    # Wait for a key press before exiting
-    stdscr.setpos(table_top + example_cases.size + 4, 2)
-    stdscr.addstr("Press any key to exit")
-    stdscr.getch
+        a, b = input.split(" ").map(&:to_i)
+        example_cases << [a, b, "-", "-"]
+        draw_table.call(example_cases)
+
+        # Get users code
+        user_code = []
+        (code_height - 2).times do |i|
+            code_win.setpos(i + 2, 1)
+            code_win.clrtoeol
+            code_win.refresh
+            line = code_win.getstr
+            user_code << line
+        end
+
+        # Run users code
+        example_cases.each_with_index do |row, index|
+            begin
+                val1 = row[0]
+                val2 = row[1]
+                result = eval(user_code.join("\n"))
+                example_cases[index][-1] = result
+
+                output_win.setpos(2, 1)
+                output_win.clrtoeol
+            rescue => e
+                example_cases[index][-1] = "Error"
+                output_win.setpos(2, 1)
+                output_win.clrtoeol
+                output_win.addstr("Error: #{e.message}")
+            end
+        end
+        draw_table.call(example_cases)
+        output_win.refresh
+    end
 end
+
+# ------------ Functions to compute the expected answers ------------ #
