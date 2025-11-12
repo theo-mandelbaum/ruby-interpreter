@@ -1,6 +1,51 @@
 require 'curses'
+# require_relative './mystery_fns/mystery-function1.txt'
+# require_relative './mystery_fns/mystery-function2.txt'
+# require_relative './mystery_fns/mystery-function3.txt'
+# require_relative './mystery_fns/mystery-function4.txt'
+# require_relative './mystery_fns/mystery-function5.txt'
 
 include Curses
+
+# ------------ Functions to compute the expected answers ------------ #
+
+def func1(a, b)
+    sum = a + b
+    sum / 2
+end
+
+def func2(a, b)
+    num = a ** b
+    return 0 if num == 0
+    return 1 if num == 1
+    arr = Array.new(num, 0)
+    arr[0] = 0
+    arr[1] = 1
+    (2..num - 1).each do |i| 
+        arr[i] = arr[i-1] + arr[i-2]
+    end
+    arr[num-1]
+end
+
+def func3(a, b)
+    a_low = a.downcase
+    b_low = b.downcase
+    return a if a_low < b_low
+    return b if b_low < a_low
+end
+
+def func4(a)
+    over_150 = a * 2 / 3
+    whole = over_150.round
+    "About #{whole}%."
+end
+
+def func5(a)
+    new_arr = a.filter { |e| e.is_a?(String) }
+    new_arr.length()
+end
+
+
 
 # Initialize Curses
 init_screen
@@ -19,7 +64,15 @@ begin
 
     lines = []
     if File.exist?(mystery_file)
+        match = mystery_file.match(/(\d)(?=\.txt$)/)
+        if match
+            which_fn = match[1].to_i
+        else
+            raise ArgumentError, "Filename does not contain a function number: #{mystery_file}"
+        end
         lines = File.readlines(mystery_file).map(&:chomp)
+    else
+        raise ArgumentError, "File does not exist: #{mystery_file}"
     end
 
     # Draw a table of parameter return cases
@@ -76,16 +129,45 @@ begin
         # Get new params
         stdscr.setpos(1, 2)
         stdscr.clrtoeol
-        stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
+        if which_fn < 4
+            stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
+        else
+            stdscr.addstr("Enter parameter a or q to quit: ")
+        end
         stdscr.refresh
         input = stdscr.getstr
         if input.strip.downcase == 'q'
             break
         end
 
-        a, b = input.split(" ").map(&:to_i)
+        if which_fn < 4
+            a, b = input.split(" ").map(&:to_i)
+        else
+            a = input.to_i
+        end
         example_cases << [a, b, "-", "-"].dup
         draw_table.call(example_cases)
+
+        # calculate expected value
+        case which_fn
+        when 1
+            expected = func1(a, b)
+        when 2
+            expected = func2(a, b)
+        when 3
+            expected = func3(a, b)
+        when 4
+            expected = func4(a)
+        when 5
+            expected = func5(a)
+        else
+            raise ArgumentError, "Invalid function selection: #{which_fn}"
+        end
+
+        latest_index = example_cases.length - 1
+        example_cases[latest_index][-2] = expected
+        draw_table.call(example_cases)
+        output_win.refresh
 
         # Get users code
         user_code = []
@@ -114,42 +196,4 @@ begin
         draw_table.call(example_cases)
         output_win.refresh
     end
-end
-
-# ------------ Functions to compute the expected answers ------------ #
-
-def func1(a, b)
-    sum = a + b
-    sum / 2
-end
-
-def func2(a, b)
-    num = a ** b
-    return 0 if num == 0
-    return 1 if num == 1
-    arr = Array.new(num, 0)
-    arr[0] = 0
-    arr[1] = 1
-    (2..num - 1).each do |i| 
-        arr[i] = arr[i-1] + arr[i-2]
-    end
-    arr[num-1]
-end
-
-def func3(a, b)
-    a_low = a.downcase
-    b_low = b.downcase
-    return a if a_low < b_low
-    return b if b_low < a_low
-end
-
-def func4(a)
-    over_150 = a * 2 / 3
-    whole = over_150.round
-    "About #{whole}%."
-end
-
-def func5(arr)
-    new_arr = arr.filter { |e| e.is_a?(String) }
-    new_arr.length()
 end
