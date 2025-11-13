@@ -1,9 +1,4 @@
 require 'curses'
-# require_relative './mystery_fns/mystery-function1.txt'
-# require_relative './mystery_fns/mystery-function2.txt'
-# require_relative './mystery_fns/mystery-function3.txt'
-# require_relative './mystery_fns/mystery-function4.txt'
-# require_relative './mystery_fns/mystery-function5.txt'
 
 include Curses
 
@@ -44,7 +39,7 @@ def func5(a)
     new_arr = a.filter { |e| e.is_a?(String) }
     new_arr.length()
 end
-
+# ---------------- #
 
 
 # Initialize Curses
@@ -79,11 +74,29 @@ begin
     table_top = 2
     table_left = 2
     col_widths = [6, 6, 10, 10]
-    headers = ["a", "b", "expected", "actual"]
+    if which_fn < 4
+        headers = ["a", "b", "expected", "actual"]
+    else
+        headers = ["a", "expected", "actual"]
+    end
 
-    example_cases = [
-        [4, 10, 7, "-"],
-    ]
+    example_cases = case which_fn
+    when 1
+        [[4, 10, func1(4, 10), "-"], [2, 8, func1(2, 8), "-"]]
+    when 2
+        [[2, 3, func2(2, 3), "-"], [3, 2, func2(3, 2), "-"]]
+    when 3
+        [["apple", "banana", func3("apple", "banana"), "-"],
+        ["dog", "cat", func3("dog", "cat"), "-"]]
+    when 4
+        [[150, func4(150), "-"], 
+        [300, func4(300), "-"]].map { |a, b, c| [a, "-", c, "-"] }
+    when 5
+        [[[1, "hi", 2, "there"], func5([1, "hi", 2, "there"]), "-"],
+        [["foo", "bar"], func5(["foo", "bar"]), "-"]].map { |arr, exp, dash| [arr, "-", exp, dash] }
+    else
+        []
+    end
 
     x = table_left
     headers.each_with_index do |h, i|
@@ -107,21 +120,22 @@ begin
     draw_table.call(example_cases)
 
     # Code box area
-    code_top = table_top + example_cases.size + 3
-    code_height = 5
-    code_width = 50
+    code_top = table_top + example_cases.size + 2
+    code_height = lines.size + 2
+    code_width = 90
     code_win = Window.new(code_height, code_width, code_top, 2)
     code_win.box('|', '-')
-    code_win.setpos(1, 1)
+    code_win.setpos(0, 2)
     code_win.addstr("Enter your code here:")
     code_win.refresh
 
     # Output area
     output_top = code_top + code_height + 1
-    output_win = Window.new(code_height, code_width, output_top, 2)
+    output_height = 4
+    output_win = Window.new(output_height, code_width, output_top, 2)
     output_win.box('|', '-')
-    output_win.setpos(1, 1)
-    output_win.addstr("Entered code output / errors:")
+    output_win.setpos(0, 2)
+    output_win.addstr("Entered codes printed output / errors:")
     output_win.refresh
 
     # Input loop for multiple tries
@@ -171,8 +185,8 @@ begin
 
         # Get users code
         user_code = []
-        (code_height - 2).times do |i|
-            code_win.setpos(i + 2, 1)
+        lines.size.times do |i|
+            code_win.setpos(i + 1, 1)
             code_win.clrtoeol
             code_win.refresh
             line = code_win.getstr
@@ -182,10 +196,11 @@ begin
         # Run users code
         example_cases.each_with_index do |row, index|
             begin
-                latest_index = example_cases.length - 1
-                val1, val2 = example_cases[latest_index][0..1]
+                a = row[0]
+                b = row[1] if which_fn < 4
                 result = eval(user_code.join("\n"))
-                example_cases[latest_index][-1] = result
+                example_cases[index][-1] = result
+                output_win.refresh
             rescue => e
                 example_cases[index][-1] = "Error"
                 output_win.setpos(2, 1)
@@ -194,6 +209,29 @@ begin
             end
         end
         draw_table.call(example_cases)
+        output_win.refresh
+
+        # check users code to see if it matches the mystery function
+        eval_rows = example_cases.select { |r| r[3] != "-"}
+        if eval_rows.empty?
+            correct = false
+        else
+            correct = eval_rows.all? do |row|
+                exp = row[2]
+                act = row[3]
+                act.to_s == exp.to_s
+            end
+        end
+
+        output_win.setpos(2, 1)
+        output_win.clrtoeol
+
+        if correct
+            output_win.addstr("Code was correct and matched the mystery function!")
+        else
+            output_win.addstr("Code was incorrect.")
+        end
+
         output_win.refresh
     end
 end
