@@ -162,6 +162,36 @@ begin
         example_cases << [a, b, "-", "-"].dup
         draw_table.call(example_cases)
 
+        stdscr.clear
+        stdscr.box('|', '-')
+        draw_table.call(example_cases)
+        stdscr.setpos(1, 2)
+        stdscr.clrtoeol
+        if which_fn < 4
+            stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
+        else
+            stdscr.addstr("Enter parameter a or q to quit: ")
+        end
+        stdscr.refresh
+
+        # Recompute window positions
+        code_top = table_top + example_cases.size + 2
+        output_top = code_top + code_height + 1
+
+        # Recreate windows
+        code_win = Window.new(code_height, code_width, code_top, 2)
+        code_win.box('|', '-')
+        code_win.setpos(0, 2)
+        code_win.addstr("Enter your code here:")
+        code_win.refresh
+
+        output_win = Window.new(output_height, code_width, output_top, 2)
+        output_win.box('|', '-')
+        output_win.setpos(0, 2)
+        output_win.addstr("Entered codes printed output / errors:")
+        output_win.refresh
+
+
         # calculate expected value
         case which_fn
         when 1
