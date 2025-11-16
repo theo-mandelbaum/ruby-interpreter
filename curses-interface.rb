@@ -73,7 +73,15 @@ begin
     # Draw a table of parameter return cases
     table_top = 2
     table_left = 2
-    col_widths = [6, 6, 10, 10]
+    col_widths = case which_fn
+    when 5
+        [25, 6, 10, 10]
+    when 4
+        [10, 10, 10, 10]
+    else
+        [6, 6, 10, 10]
+    end
+
     if which_fn < 4
         headers = ["a", "b", "expected", "actual"]
     else
@@ -106,11 +114,19 @@ begin
     end
 
     draw_table = lambda do |cases|
+        x = table_left
+        headers.each_with_index do |h, i|
+            stdscr.setpos(table_top, x)
+            stdscr.addstr(h.center(col_widths[i]))
+            x += col_widths[i]
+        end
+
         cases.each_with_index do |row, i|
             x = table_left
             row.each_with_index do |cell, j|
                 stdscr.setpos(table_top + i + 1, x)
-                stdscr.addstr(cell.to_s.center(col_widths[j]))
+                display_cell = cell.is_a?(Array) ? cell.inspect : cell.to_s
+                stdscr.addstr(display_cell.center(col_widths[j]))
                 x += col_widths[j]
             end
         end
@@ -168,7 +184,6 @@ begin
         example_cases << [a, b, "-", "-"].dup
         draw_table.call(example_cases)
 
-        stdscr.clear
         stdscr.box('|', '-')
         draw_table.call(example_cases)
         stdscr.setpos(1, 2)
