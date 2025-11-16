@@ -36,7 +36,7 @@ def func4(a)
 end
 
 def func5(a)
-    new_arr = a.filter { |e| e.is_a?(String) }
+    new_arr = a.select { |e| e.is_a?(String) }
     new_arr.length()
 end
 # ---------------- #
@@ -121,7 +121,7 @@ begin
 
     # Code box area
     code_top = table_top + example_cases.size + 2
-    code_height = lines.size + 2
+    code_height = lines.size + 1
     code_width = 90
     code_win = Window.new(code_height, code_width, code_top, 2)
     code_win.box('|', '-')
@@ -154,11 +154,17 @@ begin
             break
         end
 
-        if which_fn < 4
+        case which_fn
+        when 1, 2
             a, b = input.split(" ").map(&:to_i)
-        else
-            a = input.to_i
+        when 3
+            a, b = input.split(" ")
+        when 4
+            a = input.to_f
+        when 5
+            a = input.split(',').map { |e| Integer(e) rescue e } 
         end
+
         example_cases << [a, b, "-", "-"].dup
         draw_table.call(example_cases)
 
@@ -228,7 +234,7 @@ begin
             begin
                 a = row[0]
                 b = row[1] if which_fn < 4
-                result = eval(user_code.join("\n"))
+                result = eval("->(a,b){ #{user_code.join("\n")} }.call(a,b)")
                 example_cases[index][-1] = result
                 output_win.refresh
             rescue => e
@@ -249,7 +255,7 @@ begin
             correct = eval_rows.all? do |row|
                 exp = row[2]
                 act = row[3]
-                act.to_s == exp.to_s
+                act.to_s.strip == exp.to_s.strip
             end
         end
 
