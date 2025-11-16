@@ -75,9 +75,9 @@ begin
     table_left = 2
     col_widths = case which_fn
     when 5
-        [25, 6, 10, 10]
+        [25, 10, 10]
     when 4
-        [10, 10, 10, 10]
+        [10, 12, 12]
     else
         [6, 6, 10, 10]
     end
@@ -97,11 +97,10 @@ begin
         [["apple", "banana", func3("apple", "banana"), "-"],
         ["dog", "cat", func3("dog", "cat"), "-"]]
     when 4
-        [[150, func4(150), "-"], 
-        [300, func4(300), "-"]].map { |a, b, c| [a, "-", c, "-"] }
+        [[150, func4(150), "-"], [300, func4(300), "-"]]
     when 5
         [[[1, "hi", 2, "there"], func5([1, "hi", 2, "there"]), "-"],
-        [["foo", "bar"], func5(["foo", "bar"]), "-"]].map { |arr, exp, dash| [arr, "-", exp, dash] }
+        [["foo", "bar"], func5(["foo", "bar"]), "-"]]
     else
         []
     end
@@ -181,7 +180,11 @@ begin
             a = input.split(',').map { |e| Integer(e) rescue e } 
         end
 
-        example_cases << [a, b, "-", "-"].dup
+        if which_fn < 4
+            example_cases << [a, b, "-", "-"].dup
+        else
+            example_cases << [a, "-", "-"]
+        end
         draw_table.call(example_cases)
 
         stdscr.box('|', '-')
@@ -249,7 +252,11 @@ begin
             begin
                 a = row[0]
                 b = row[1] if which_fn < 4
-                result = eval("->(a,b){ #{user_code.join("\n")} }.call(a,b)")
+                result = if which_fn < 4
+                    eval("->(a,b){ #{user_code.join("\n")} }.call(a,b)")
+                else
+                    eval("->(a){ #{user_code.join("\n")} }.call(a)")
+                end
                 example_cases[index][-1] = result
                 output_win.refresh
             rescue => e
@@ -263,13 +270,18 @@ begin
         output_win.refresh
 
         # check users code to see if it matches the mystery function
-        eval_rows = example_cases.select { |r| r[3] != "-"}
+        if which_fn < 4
+            eval_rows = example_cases.select { |r| r[3] != "-"}
+        else
+            eval_rows = example_cases.select { |r| r[2] != "-"}
+        end
+
         if eval_rows.empty?
             correct = false
         else
             correct = eval_rows.all? do |row|
-                exp = row[2]
-                act = row[3]
+                exp = row[2 - (which_fn >= 4 ? 1 : 0)]
+                act = which_fn < 4 ? row[3] : row[2]
                 act.to_s.strip == exp.to_s.strip
             end
         end
