@@ -32,7 +32,7 @@ end
 def func4(a)
     over_150 = a * 2 / 3
     whole = over_150.round
-    "About #{whole}%."
+    "About #{whole}%"
 end
 
 def func5(a)
