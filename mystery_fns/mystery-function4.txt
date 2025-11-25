@@ -1,4 +1,2 @@
 Float
-over_150 = a * 2 / 3
-whole = over_150.round
-"About #{whole}%"
+return a - 3.5;

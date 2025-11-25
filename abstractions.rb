@@ -1,7 +1,17 @@
 require_relative 'evaluator'
 
+module ASTComparable
+  def ==(other)
+    return false unless other.class == self.class
+    instance_variables.all? do |ivar|
+      instance_variable_get(ivar) == other.instance_variable_get(ivar)
+    end
+  end
+end
+
 module Primitive
     class Int
+        include ASTComparable
         attr_accessor :value, :start_idx, :end_idx
 
         def initialize(value, start_idx = nil, end_idx = nil)
@@ -16,6 +26,7 @@ module Primitive
     end
 
     class Float
+        include ASTComparable
         attr_accessor :value, :start_idx, :end_idx
 
         def initialize(value, start_idx = nil, end_idx = nil)
@@ -30,6 +41,7 @@ module Primitive
     end
 
     class Bool
+        include ASTComparable
         attr_accessor :value, :start_idx, :end_idx
 
         def initialize(value, start_idx = nil, end_idx = nil)
@@ -44,6 +56,7 @@ module Primitive
     end
 
     class String
+        include ASTComparable
         attr_accessor :value, :start_idx, :end_idx
 
         def initialize(value, start_idx = nil, end_idx = nil)
@@ -58,6 +71,7 @@ module Primitive
     end
 
     class Null
+        include ASTComparable
         attr_accessor :value, :start_idx, :end_idx
 
         def initialize(value, start_idx = nil, end_idx = nil)
@@ -74,6 +88,7 @@ end
 
 module Operation
     class Add
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -89,6 +104,7 @@ module Operation
     end
 
     class Subtract
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -104,6 +120,7 @@ module Operation
     end
 
     class Multiply
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -119,6 +136,7 @@ module Operation
     end
 
     class Divide
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -134,6 +152,7 @@ module Operation
     end
 
     class Modulo
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -149,6 +168,7 @@ module Operation
     end
 
     class Exponent
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -164,6 +184,7 @@ module Operation
     end
 
     class Negation
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -180,6 +201,7 @@ end
 
 module Logical
     class And
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -195,6 +217,7 @@ module Logical
     end
 
     class Or
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -210,6 +233,7 @@ module Logical
     end
 
     class Not
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -226,6 +250,7 @@ end
 
 module Bitwise
     class And
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -241,6 +266,7 @@ module Bitwise
     end
 
     class Or
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -256,6 +282,7 @@ module Bitwise
     end
 
     class Xor
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -271,6 +298,7 @@ module Bitwise
     end
 
     class Not
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -285,6 +313,7 @@ module Bitwise
     end
 
     class Left_shift
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -300,6 +329,7 @@ module Bitwise
     end
 
     class Right_shift
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -317,6 +347,7 @@ end
 
 module Relational
     class Equals
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -332,6 +363,7 @@ module Relational
     end
 
     class Not_equals
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -347,6 +379,7 @@ module Relational
     end
 
     class Less_than
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -362,6 +395,7 @@ module Relational
     end
 
     class Less_than_or_equal
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -377,6 +411,7 @@ module Relational
     end
 
     class Greater_than
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -392,6 +427,7 @@ module Relational
     end
 
     class Greater_than_or_equal
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -409,6 +445,7 @@ end
 
 module Casting
     class Float_to_int
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -423,6 +460,7 @@ module Casting
     end
 
     class Int_to_float
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -439,6 +477,7 @@ end
 
 module Misc
     class Var_reference
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -453,6 +492,7 @@ module Misc
     end
 
     class Print
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -466,7 +506,23 @@ module Misc
         end
     end
 
+    class Return
+        include ASTComparable
+        attr_accessor :node, :start_idx, :end_idx
+
+        def initialize(node, start_idx = nil, end_idx = nil)
+            @node = node
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_return(self)
+        end
+    end
+
     class Assign_state
+        include ASTComparable
         attr_accessor :left_node, :right_node, :start_idx, :end_idx
 
         def initialize(left_node, right_node, start_idx = nil, end_idx = nil)
@@ -482,6 +538,7 @@ module Misc
     end
 
     class Block
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx
 
         def initialize(node, start_idx = nil, end_idx = nil)
@@ -521,17 +578,18 @@ end
 
 module Tokenization
         class Token
-        attr_accessor :type, :src, :start_idx, :end_idx
+            include ASTComparable
+            attr_accessor :type, :src, :start_idx, :end_idx
 
-        def initialize(type, src, start_idx = nil, end_idx = nil)
-            @type = type
-            @src = src
-            @start_idx = start_idx
-            @end_idx = end_idx
-        end
+            def initialize(type, src, start_idx = nil, end_idx = nil)
+                @type = type
+                @src = src
+                @start_idx = start_idx
+                @end_idx = end_idx
+            end
 
-        def visit(visitor)
-            visitor.visit_token(self)
-        end
+            def visit(visitor)
+                visitor.visit_token(self)
+            end
     end
 end

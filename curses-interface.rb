@@ -1,4 +1,9 @@
 require 'curses'
+require 'debug'
+require_relative 'parser'
+require_relative 'evaluator'
+require_relative 'lexer/lexer'
+
 
 include Curses
 
@@ -11,28 +16,15 @@ end
 
 def func2(a, b)
     num = a ** b
-    return 0 if num == 0
-    return 1 if num == 1
-    arr = Array.new(num, 0)
-    arr[0] = 0
-    arr[1] = 1
-    (2..num - 1).each do |i| 
-        arr[i] = arr[i-1] + arr[i-2]
-    end
-    arr[num-1]
+    num / 2
 end
 
 def func3(a, b)
-    a_low = a.downcase
-    b_low = b.downcase
-    return a if a_low < b_low
-    return b if b_low < a_low
+    a == b
 end
 
 def func4(a)
-    over_150 = a * 2 / 3
-    whole = over_150.round
-    "About #{whole}%"
+    a - 3.5
 end
 
 def func5(a)
@@ -158,143 +150,144 @@ begin
         # Get new params
         stdscr.setpos(1, 2)
         stdscr.clrtoeol
-        if which_fn < 4
-            stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
-        else
-            stdscr.addstr("Enter parameter a or q to quit: ")
-        end
-        stdscr.refresh
-        input = stdscr.getstr
-        if input.strip.downcase == 'q'
-            break
-        end
-
-        case which_fn
-        when 1, 2
-            a, b = input.split(" ").map(&:to_i)
-        when 3
-            a, b = input.split(" ")
-        when 4
-            a = input.to_f
-        when 5
-            a = input.split(',').map { |e| Integer(e) rescue e } 
-        end
-
-        if which_fn < 4
-            example_cases << [a, b, "-", "-"].dup
-        else
-            example_cases << [a, "-", "-"]
-        end
-        draw_table.call(example_cases)
-
-        stdscr.box('|', '-')
-        draw_table.call(example_cases)
-        stdscr.setpos(1, 2)
-        stdscr.clrtoeol
-        if which_fn < 4
-            stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
-        else
-            stdscr.addstr("Enter parameter a or q to quit: ")
-        end
+        stdscr.addstr("[t] to test new arguments   [c] test a code input   [q] quit: ")
         stdscr.refresh
 
-        # Recompute window positions
-        code_top = table_top + example_cases.size + 2
-        output_top = code_top + code_height + 1
+        action = stdscr.getstr.chr.downcase
 
-        # Recreate windows
-        code_win = Window.new(code_height, code_width, code_top, 2)
-        code_win.box('|', '-')
-        code_win.setpos(0, 2)
-        code_win.addstr("Enter your code here:")
-        code_win.refresh
+        case action
+        when 't'
+            stdscr.setpos(1, 2)
+            stdscr.clrtoeol
+            if which_fn < 4
+                stdscr.addstr("Enter parameters (a, b): ")
+            else
+                stdscr.addstr("Enter parameter a: ")
+            end
+            stdscr.refresh
+            input = stdscr.getstr
 
-        output_win = Window.new(output_height, code_width, output_top, 2)
-        output_win.box('|', '-')
-        output_win.setpos(0, 2)
-        output_win.addstr("Entered codes printed output / errors:")
-        output_win.refresh
+            case which_fn
+            when 1, 2
+                a, b = input.split(" ").map(&:to_i)
+            when 3
+                a, b = input.split(" ")
+            when 4
+                a = input.to_f
+            when 5
+                a = input.split(',').map { |e| Integer(e) rescue e } 
+            end
 
+            if which_fn < 4
+                example_cases << [a, b, "-", "-"].dup
+            else
+                example_cases << [a, "-", "-"]
+            end
+            draw_table.call(example_cases)
 
-        # calculate expected value
-        case which_fn
-        when 1
-            expected = func1(a, b)
-        when 2
-            expected = func2(a, b)
-        when 3
-            expected = func3(a, b)
-        when 4
-            expected = func4(a)
-        when 5
-            expected = func5(a)
-        else
-            raise ArgumentError, "Invalid function selection: #{which_fn}"
-        end
+            stdscr.box('|', '-')
+            draw_table.call(example_cases)
+            stdscr.setpos(1, 2)
+            stdscr.clrtoeol
+            if which_fn < 4
+                stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
+            else
+                stdscr.addstr("Enter parameter a or q to quit: ")
+            end
+            stdscr.refresh
 
-        latest_index = example_cases.length - 1
-        example_cases[latest_index][-2] = expected
-        draw_table.call(example_cases)
-        output_win.refresh
+            # Recompute window positions
+            code_top = table_top + example_cases.size + 2
+            output_top = code_top + code_height + 1
 
-        # Get users code
-        user_code = []
-        lines.size.times do |i|
-            code_win.setpos(i + 1, 1)
-            code_win.clrtoeol
+            # Recreate windows
+            code_win = Window.new(code_height, code_width, code_top, 2)
+            code_win.box('|', '-')
+            code_win.setpos(0, 2)
+            code_win.addstr("Enter your code here:")
             code_win.refresh
-            line = code_win.getstr
-            user_code << line
-        end
 
-        # Run users code
-        example_cases.each_with_index do |row, index|
-            begin
-                a = row[0]
-                b = row[1] if which_fn < 4
-                result = if which_fn < 4
-                    eval("->(a,b){ #{user_code.join("\n")} }.call(a,b)")
-                else
-                    eval("->(a){ #{user_code.join("\n")} }.call(a)")
-                end
-                example_cases[index][-1] = result
-                output_win.refresh
-            rescue => e
-                example_cases[index][-1] = "Error"
-                output_win.setpos(2, 1)
-                output_win.clrtoeol
-                output_win.addstr("Error: #{e.message}")
+            output_win = Window.new(output_height, code_width, output_top, 2)
+            output_win.box('|', '-')
+            output_win.setpos(0, 2)
+            output_win.addstr("Entered codes printed output / errors:")
+            output_win.refresh
+
+
+            # calculate expected value
+            case which_fn
+            when 1
+                expected = func1(a, b)
+            when 2
+                expected = func2(a, b)
+            when 3
+                expected = func3(a, b)
+            when 4
+                expected = func4(a)
+            when 5
+                expected = func5(a)
+            else
+                raise ArgumentError, "Invalid function selection: #{which_fn}"
             end
-        end
-        draw_table.call(example_cases)
-        output_win.refresh
 
-        # check users code to see if it matches the mystery function
-        if which_fn < 4
-            eval_rows = example_cases.select { |r| r[3] != "-"}
-        else
-            eval_rows = example_cases.select { |r| r[2] != "-"}
-        end
-
-        if eval_rows.empty?
-            correct = false
-        else
-            correct = eval_rows.all? do |row|
-                exp = row[2 - (which_fn >= 4 ? 1 : 0)]
-                act = which_fn < 4 ? row[3] : row[2]
-                act.to_s.strip == exp.to_s.strip
+            latest_index = example_cases.length - 1
+            example_cases[latest_index][-2] = expected
+            draw_table.call(example_cases)
+            output_win.refresh
+        
+        when 'c'
+            # Get users code
+            user_code = []
+            lines.size.times do |i|
+                code_win.setpos(i + 1, 1)
+                code_win.clrtoeol
+                code_win.refresh
+                line = code_win.getstr
+                user_code << line
             end
-        end
 
-        output_win.setpos(2, 1)
-        output_win.clrtoeol
+            # binding.break
+            user_lexed = Lexer.new(user_code.join("\n"))
+            user_tokens = user_lexed.lexer
+            # puts "\n\n\n\n\n\n\n\n\n\n\n\\n\n\n\n"
+            # user_tokens.each_with_index do |t, i|
+            #     puts "#{i}: #{t.type} '#{t.src}'"
+            # end
+            user_parsed = Parser.new(user_tokens)
+            user_ast = user_parsed.parse
+            # puts user_ast
 
-        if correct
-            output_win.addstr("Code was correct and matched the mystery function!")
+            # Parse mystery function from file
+            mystery_code = lines[1..-1].join("\n")
+            mystery_lexed = Lexer.new(mystery_code)
+            mystery_tokens = mystery_lexed.lexer
+            # puts "\n\n\n\n\n\n\n\n\n\n\n\\n\n\n\n"
+            # user_tokens.each_with_index do |t, i|
+            #     puts "#{i}: #{t.type} '#{t.src}'"
+            # end
+            mystery_parsed = Parser.new(mystery_tokens)
+            mystery_ast = mystery_parsed.parse
+            # puts mystery_ast
+
+
+            # Compare ASTs
+            ast_match = user_ast == mystery_ast
+
+            output_win.setpos(2, 1)
+            output_win.clrtoeol
+
+            if ast_match
+                output_win.addstr("Code was correct and matched the mystery function!")
+            else
+                output_win.addstr("Code was incorrect.")
+            end
+
+            output_win.refresh
+
+        when 'q'
+            break
         else
-            output_win.addstr("Code was incorrect.")
-        end
 
-        output_win.refresh
+        end
     end
 end

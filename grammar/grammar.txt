@@ -2,7 +2,8 @@ program = block ;
 
 block = stmt* ;
 
-stmt = ID "=" expr ";"
+stmt = "return" expr ";"
+         | ID "=" expr ";"
          | "print" expr ";"
          | expr ";" ;
 

@@ -1,3 +1,4 @@
+require 'debug'
 require_relative 'abstractions'
 require_relative 'evaluator'
 
@@ -53,12 +54,17 @@ class Parser
     def parse_program()
         stmts = []
         if has(:lbrace)
-            parse_block()
+            return parse_block()
         else
             while @position < @tokens.length
                 stmts << parse_stmt()
             end
-            Misc::Block.new(stmts, stmts[0].start_idx, stmts[stmts.length - 1].end_idx)
+
+            if stmts.empty?
+                Misc::Block.new([], 0, 0)
+            else
+                Misc::Block.new(stmts, stmts[0].start_idx, stmts[-1].end_idx)
+            end
         end
     end
 
@@ -69,11 +75,21 @@ class Parser
             stmts << parse_stmt()
         end
         expect(:rbrace)
-        Misc::Block.new(stmts, stmts[0].start_idx - 2, stmts[stmts.length - 1].end_idx + 2)
+
+        if stmts.empty?
+            Misc::Block.new([], 0, 0)
+        else
+            Misc::Block.new(stmts, stmts[0].start_idx - 2, stmts[-1].end_idx + 2)
+        end
     end
 
     def parse_stmt()
         token = current_token()
+
+        if token.type == :lbrace
+            return parse_block()
+        end
+
         case token.type
         when :print
             node = parse_print()
@@ -83,12 +99,12 @@ class Parser
             else
                 node = parse_identifier()
             end
-        when :lbrace
-            node = parse_block()
-            node
+        when :return
+            node = parse_return()
         else
             node = parse_expr()
         end
+
         expect(:semicolon)
         node
     end
@@ -97,6 +113,21 @@ class Parser
         advance()
         expr = parse_expr()
         Misc::Print.new(expr, expr.start_idx - 6, expr.end_idx + 1)
+    end
+
+    def parse_return()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        expr = nil
+        if !has(:semicolon)
+            expr = parse_expr()
+        end
+
+        end_i = expr ? expr.end_idx : start_i
+        Misc::Return.new(expr, start_i, end_i)
+
     end
 
     def parse_assign()

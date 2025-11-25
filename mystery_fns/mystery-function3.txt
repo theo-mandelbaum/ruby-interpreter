@@ -1,5 +1,2 @@
 String String
-a_low = a.downcase
-b_low = b.downcase
-return a if a_low < b_low
-return b if b_low < a_low
+return a == b;

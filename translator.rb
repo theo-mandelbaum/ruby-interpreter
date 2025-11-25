@@ -123,6 +123,10 @@ class Translator
         "print #{node.node.visit(self)}"
     end
 
+    def visit_return(node)
+        "return #{node.node.visit(self)}"
+    end
+
     def visit_assign_st(node)
         "#{node.left_node.visit(self)} = #{node.right_node.visit(self)}"
     end

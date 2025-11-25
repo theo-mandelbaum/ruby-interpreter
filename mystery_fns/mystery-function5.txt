@@ -1,3 +1,2 @@
-Array
-new_arr = a.filter { |e| e.is_a?(String) }
-new_arr.length()
+Int
+return a + 13;

@@ -450,6 +450,27 @@ class Evaluator
         primitive
     end
 
+    def visit_return(node)
+        # Type checks
+        if node.node.nil?
+            primitive = Primitive::Null.new(nil)
+        else
+            primitive = node.node.visit(self)
+        end
+        if !(
+            primitive.is_a?(Primitive::Int) ||
+            primitive.is_a?(Primitive::Float) ||
+            primitive.is_a?(Primitive::Bool) ||
+            primitive.is_a?(Primitive::String) ||
+            primitive.is_a?(Primitive::Null)
+            )
+            raise "#{primitive.value} not a primitive type"
+        end
+
+        puts primitive.value
+        primitive
+    end
+
     def visit_assign_st(node)
         # Type checks
         right_primitive = node.right_node.visit(self)

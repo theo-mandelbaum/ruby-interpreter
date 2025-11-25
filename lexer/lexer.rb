@@ -172,6 +172,7 @@ class Lexer
                  when 'true', 'false' then :bool
                  when 'null' then :null
                  when 'print' then :print
+                 when 'return' then :return
                  else :identifier
                  end
           tokens << create_token(type, value, start_index)
@@ -179,7 +180,12 @@ class Lexer
         elsif current_char == '"'
           capture
           while @position < @text.length && @text[@position] != '"'
-            capture
+            if @text[@position] == '\\'
+              capture
+              capture
+            else
+              capture
+            end
           end
           if @position >= @text.length
             raise "LexerError: unterminated string starting at #{start_index}"
@@ -214,7 +220,7 @@ class Lexer
   end
 
   def create_token(type, src, start_index)
-    Misc::Token.new(type, src, start_index, @position - 1, start_index, @position - 1)
+    Tokenization::Token.new(type, src, start_index, @position - 1)
   end
 
   def emit_token(token)
