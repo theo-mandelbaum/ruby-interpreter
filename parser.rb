@@ -109,7 +109,7 @@ class Parser
             node = parse_expr()
         end
 
-        expect(:semicolon)
+        expect(:semicolon) unless [:while, :cond_if, :lbrace].include?(token.type)
         node
     end
 
@@ -200,6 +200,7 @@ class Parser
 
         end_i = body.end_idx
 
+        expect(:rbrace)
         Loop::While.new(condition, body, start_i, end_i)
     end
 

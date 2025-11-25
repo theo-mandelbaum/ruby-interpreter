@@ -1,2 +1,6 @@
 Float
-return a - 3.5;
+if x > y {
+  return 1;
+} else {
+  return 0;
+}

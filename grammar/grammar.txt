@@ -2,7 +2,9 @@ program = block ;
 
 block = stmt* ;
 
-stmt = "return" expr ";"
+stmt = "while" expr stmt
+         | "if" expr stmt ("elsif" expr stmt )* ("else" stmt )?
+         | "return" expr ";"
          | ID "=" expr ";"
          | "print" expr ";"
          | expr ";" ;
