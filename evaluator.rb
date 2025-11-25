@@ -505,4 +505,36 @@ class Evaluator
     def visit_token(node)
         node
     end
+
+    def visit_cond_if(node)
+        condition_value = evaluate(node.condition)
+        if !(condition_value.nil? || condition_value == false)
+            evaluate(node.then_body)
+        else
+            handled = false
+            node.elsif_nodes.each do |elsif_node|
+                elsif_condition_value = evaluate(elsif_node.condition)
+                if !(elsif_condition_value.nil? || elsif_condition_value == false)
+                    evaluate(elsif_node.body)
+                    handled = true
+                    break
+                end
+            end
+
+            unless handled
+                evaluate(node.else_node.body) if node.else_node
+            end
+        end
+    end
+
+    def visit_cond_elsif(node)
+    end
+
+    def visit_cond_else(node)
+        evaluate(node.body)
+    end
+
+    def evaluate(node)
+        node.visit(self)
+    end
 end

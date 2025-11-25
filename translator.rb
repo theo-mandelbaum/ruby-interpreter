@@ -134,4 +134,44 @@ class Translator
     def visit_block(node)
         "#{node.node.visit(self)}"
     end
+
+    def visit_cond_if(node, indent = 0)
+        ind = "  " * indent
+
+        # get the if condition and body
+        condition_code = node.condition.visit(self)
+        then_code = node.then_body.visit(self)
+        then_code = then_code.lines.map { |line| "  " * (indent + 1) + line }.join
+
+        # get all the elsif blocks
+        elsif_code = node.elsif_nodes.map do |elsif_node|
+            cond = elsif_node.condition.visit(self)
+            body = elsif_node.body.visit(self)
+            body = body.lines.map { |line| "  " * (indent + 1) + line }.join
+            "#{ind}elsif #{cond}\n#{body}"
+        end.join("\n")
+
+        # get the else block code
+        else_code = ""
+        if node.else_node
+            else_body = node.else_node.body.visit(self)
+            else_body = else_body.lines.map { |line| "  " * (indent + 1) + line }.join
+            else_code = "#{ind}else\n#{else_body}"
+        end
+
+        # combine all the parts
+        code = "#{ind}if #{condition_code}\n#{then_code}"
+        code += "\n#{elsif_code}" unless elsif_code.empty?
+        code += "\n#{else_code}" unless else_code.empty?
+        code += "\n#{ind}end"
+
+        code
+    end
+
+    def visit_cond_elsif(node)
+    end
+
+    def visit_cond_else(node)
+        node.body.visit(self)
+    end
 end

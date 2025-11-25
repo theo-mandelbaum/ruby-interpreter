@@ -101,6 +101,8 @@ class Parser
             end
         when :return
             node = parse_return()
+        when :cond_if
+            node = parse_if_stmt()
         else
             node = parse_expr()
         end
@@ -127,7 +129,63 @@ class Parser
 
         end_i = expr ? expr.end_idx : start_i
         Misc::Return.new(expr, start_i, end_i)
+    end
 
+    def parse_if_stmt()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        # parse the condition expression
+        condition = parse_expr()
+        then_body = has(:lbrace) ? parse_block() : parse_stmt()
+
+        # parse 0 or more elsif instances
+        elsif_nodes = []
+        while has(:cond_elsif)
+            elsif_token = current_token()
+            advance()
+            elsif_condition = parse_expr()
+            elsif_body = has(:lbrace) ? parse_block() : parse_stmt()
+            elsif_nodes << Conditional::Elsif.new({ condition: elsif_condition, body: elsif_body }, elsif_token.start_idx, elsif_body.end_idx)
+        end
+
+        # parse the option else stmt
+        else_node = nil
+        if has(:cond_else)
+            else_token = current_token()
+            advance()
+            else_body = has(:lbrace) ? parse_block() : parse_stmt()
+            else_node = Conditional::Else.new(else_body, else_token.start_idx, else_body.end_idx)
+        end
+
+        Conditional::If.new({
+            condition: condition,
+            then_body: then_body,
+            elsif_nodes: elsif_nodes,
+            else_node: else_node
+        }, start_i, (else_node || (elsif_nodes.empty? ? then_body : elsif_nodes[-1])).end_idx)
+    end
+
+    def parse_elsif_stmt()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        # parse the condition and body
+        condition = parse_expr()
+        body = has(:lbrace) ? parse_block() : parse_stmt()
+
+        Conditional::Elsif.new(condition, body, start_i, body.end_idx)
+    end
+
+    def parse_else_stmt()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        body = has(:lbrace) ? parse_block() : parse_stmt()
+        Conditional::Else.new(body, start_i, body.end_idx)
     end
 
     def parse_assign()

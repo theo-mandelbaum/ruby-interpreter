@@ -575,6 +575,56 @@ module Misc
     end
 end
 
+module Conditional
+    class If
+        include ASTComparable
+        attr_accessor :condition, :then_body, :elsif_nodes, :else_node, :start_idx, :end_idx
+
+        def initialize(condition, then_body, elsif_nodes = [], else_node = nil, start_idx = nil, end_idx = nil)
+            @condition = condition
+            @then_body = then_body
+            @elsif_nodes = elsif_nodes
+            @else_node = else_node
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_cond_if(self)
+        end
+    end
+
+    class Elsif
+        include ASTComparable
+        attr_accessor :condition, :body, :start_idx, :end_idx
+
+        def initialize(condition, body, start_idx = nil, end_idx = nil)
+            @condition = condition
+            @body = body
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_cond_elsif(self)
+        end
+    end
+
+    class Else
+        include ASTComparable
+        attr_accessor :body, :start_idx, :end_idx
+
+        def initialize(body, start_idx = nil, end_idx = nil)
+            @body = body
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_cond_else(self)
+        end
+    end
+end
 
 module Tokenization
         class Token

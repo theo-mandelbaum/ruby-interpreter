@@ -173,6 +173,9 @@ class Lexer
                  when 'null' then :null
                  when 'print' then :print
                  when 'return' then :return
+                 when 'if' then :cond_if
+                 when 'elsif' then :cond_elsif
+                 when 'else' then :cond_else
                  else :identifier
                  end
           tokens << create_token(type, value, start_index)
