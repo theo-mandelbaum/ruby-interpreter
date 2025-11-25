@@ -148,7 +148,7 @@ class Translator
             cond = elsif_node.condition.visit(self)
             body = elsif_node.body.visit(self)
             body = body.lines.map { |line| "  " * (indent + 1) + line }.join
-            "#{ind}elsif #{cond}\n#{body}"
+            "#{ind}elsif (#{cond}) {\n#{body}\n#{ind}}"
         end.join("\n")
 
         # get the else block code
@@ -156,14 +156,13 @@ class Translator
         if node.else_node
             else_body = node.else_node.body.visit(self)
             else_body = else_body.lines.map { |line| "  " * (indent + 1) + line }.join
-            else_code = "#{ind}else\n#{else_body}"
+            else_code = "#{ind}else {\n#{else_body}\n#{ind}}"
         end
 
         # combine all the parts
-        code = "#{ind}if #{condition_code}\n#{then_code}"
+        code = "#{ind}if (#{condition_code}) {\n#{then_code}\n#{ind}}"
         code += "\n#{elsif_code}" unless elsif_code.empty?
         code += "\n#{else_code}" unless else_code.empty?
-        code += "\n#{ind}end"
 
         code
     end
