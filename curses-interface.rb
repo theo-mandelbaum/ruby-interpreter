@@ -28,8 +28,7 @@ def func4(a)
 end
 
 def func5(a)
-    new_arr = a.select { |e| e.is_a?(String) }
-    new_arr.length()
+    a + 13
 end
 # ---------------- #
 
@@ -87,12 +86,12 @@ begin
         [[2, 3, func2(2, 3), "-"], [3, 2, func2(3, 2), "-"]]
     when 3
         [["apple", "banana", func3("apple", "banana"), "-"],
-        ["dog", "cat", func3("dog", "cat"), "-"]]
+        ["dog", "dog", func3("dog", "dog"), "-"]]
     when 4
         [[150, func4(150), "-"], [300, func4(300), "-"]]
     when 5
-        [[[1, "hi", 2, "there"], func5([1, "hi", 2, "there"]), "-"],
-        [["foo", "bar"], func5(["foo", "bar"]), "-"]]
+        [[3, func5(3), "-"],
+        [5, func5(5), "-"]]
     else
         []
     end
