@@ -200,7 +200,6 @@ class Parser
 
         end_i = body.end_idx
 
-        expect(:rbrace)
         Loop::While.new(condition, body, start_i, end_i)
     end
 
