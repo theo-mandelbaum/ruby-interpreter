@@ -626,20 +626,38 @@ module Conditional
     end
 end
 
+module Loop
+    class While
+        include ASTComparable
+        attr_accessor :condition, :body, :start_idx, :end_idx
+
+        def initialize(condition, body, start_idx = nil, end_idx = nil)
+            @condition = condition
+            @body = body
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_while(self)
+        end
+    end
+end
+
 module Tokenization
-        class Token
-            include ASTComparable
-            attr_accessor :type, :src, :start_idx, :end_idx
+    class Token
+        include ASTComparable
+        attr_accessor :type, :src, :start_idx, :end_idx
 
-            def initialize(type, src, start_idx = nil, end_idx = nil)
-                @type = type
-                @src = src
-                @start_idx = start_idx
-                @end_idx = end_idx
-            end
+        def initialize(type, src, start_idx = nil, end_idx = nil)
+            @type = type
+            @src = src
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
 
-            def visit(visitor)
-                visitor.visit_token(self)
-            end
+        def visit(visitor)
+            visitor.visit_token(self)
+        end
     end
 end

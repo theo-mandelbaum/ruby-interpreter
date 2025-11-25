@@ -174,4 +174,18 @@ class Translator
     def visit_cond_else(node)
         node.body.visit(self)
     end
+
+    def visit_while(node, indent)
+        ind = " " * indent
+
+        # Get the while condition and body
+        condition_code = node.condition.visit(self)
+        then_code = node.body.visit(self)
+        then_code = then_code.lines.map { |line| "  " * (indent + 1) + line }.join
+
+        code = "#{ind}while #{condition_code}\n#{then_code}"
+        code += "\n#{ind}end"
+
+        code
+    end
 end

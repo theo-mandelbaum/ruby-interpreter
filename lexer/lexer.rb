@@ -176,6 +176,7 @@ class Lexer
                  when 'if' then :cond_if
                  when 'elsif' then :cond_elsif
                  when 'else' then :cond_else
+                 when 'while' then :while
                  else :identifier
                  end
           tokens << create_token(type, value, start_index)

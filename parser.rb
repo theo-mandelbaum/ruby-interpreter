@@ -103,6 +103,8 @@ class Parser
             node = parse_return()
         when :cond_if
             node = parse_if_stmt()
+        when :while
+            node = parse_while()
         else
             node = parse_expr()
         end
@@ -186,6 +188,19 @@ class Parser
 
         body = has(:lbrace) ? parse_block() : parse_stmt()
         Conditional::Else.new(body, start_i, body.end_idx)
+    end
+
+    def parse_while()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        condition = parse_expr()
+        body = has(:lbrace) ? parse_block() : parse_stmt()
+
+        end_i = body.end_idx
+
+        Loop::While.new(condition, body, start_i, end_i)
     end
 
     def parse_assign()

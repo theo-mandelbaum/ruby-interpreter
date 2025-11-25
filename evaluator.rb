@@ -534,6 +534,14 @@ class Evaluator
         evaluate(node.body)
     end
 
+    def visit_while(node)
+        while true
+            condition_value = evaluate(node.condition)
+            break if (condition_value.nil? || condition_value == false)
+            evaluate(node.body)
+        end
+    end
+
     def evaluate(node)
         node.visit(self)
     end
