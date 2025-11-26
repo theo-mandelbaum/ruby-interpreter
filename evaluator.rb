@@ -542,6 +542,10 @@ class Evaluator
         end
     end
 
+    def visit_fn_def(node)
+        @runtime.add_func(node.name, node)
+    end
+
     def evaluate(node)
         node.visit(self)
     end

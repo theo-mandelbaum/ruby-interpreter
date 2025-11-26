@@ -1,2 +1,4 @@
 String String
-return a == b;
+function double(x) {
+  return x + x;
+}

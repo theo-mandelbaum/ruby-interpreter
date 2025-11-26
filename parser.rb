@@ -105,12 +105,36 @@ class Parser
             node = parse_if_stmt()
         when :while
             node = parse_while()
+        when :fn_def
+            node = parse_fn_def()
         else
             node = parse_expr()
         end
 
-        expect(:semicolon) unless [:while, :cond_if, :lbrace].include?(token.type)
+        expect(:semicolon) unless [:fn_def, :while, :cond_if, :lbrace].include?(token.type)
         node
+    end
+
+    def parse_fn_def()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        name = parse_identifier()
+        expect(:lparen)
+        params = []
+        if has(:identifier)
+            params << parse_identifier()
+            while has(:comma)
+                params << parse_identifier()
+            end
+        end
+        expect(:rparen)
+        body = parse_block()
+
+        end_i = body.end_idx
+
+        Function::Definition.new(name, body, params, start_i, end_i)
     end
 
     def parse_print()

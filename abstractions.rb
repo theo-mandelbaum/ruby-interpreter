@@ -557,8 +557,21 @@ module Misc
 
         def initialize(start_idx = nil, end_idx = nil)
             @variables = {}
+            @functions = {}
             @start_idx = start_idx
             @end_idx = end_idx
+        end
+
+        def add_func(name, node)
+            @functions[name] = node
+        end
+
+        def get_func(name)
+            if @functions.key?(name)
+                @functions[name]
+            else
+                raise "Variable '#{name}' is not defined"
+            end
         end
 
         def set_var(name, value)
@@ -640,6 +653,25 @@ module Loop
 
         def visit(visitor)
             visitor.visit_while(self)
+        end
+    end
+end
+
+module Function
+    class Definition
+        include ASTComparable
+        attr_accessor :name, :parameters, :body, :start_idx, :end_idx
+
+        def initialize(name, body, parameters = [], start_idx = nil, end_idx = nil)
+            @name = name
+            @parameters = parameters
+            @body = body
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+        
+        def visit(visitor)
+            visitor.visit_fn_def(self)
         end
     end
 end
