@@ -120,15 +120,15 @@ class Translator
     end
 
     def visit_print(node)
-        "print #{node.node.visit(self)}"
+        "print #{node.node.visit(self)};"
     end
 
     def visit_return(node)
-        "return #{node.node.visit(self)}"
+        "return #{node.node.visit(self)};"
     end
 
     def visit_assign_st(node)
-        "#{node.left_node.visit(self)} = #{node.right_node.visit(self)}"
+        "#{node.left_node.visit(self)} = #{node.right_node.visit(self)};"
     end
 
     def visit_block(node)
@@ -193,7 +193,7 @@ class Translator
 
         name = node.name
         params = node.parameters
-        param_string = params.join(", ")
+        param_string = node.parameters.map { |param| param.visit(self) }.join(", ")
         body_code = node.body.visit(self)
         body_code = body_code.lines.map { |line| "  " * (indent + 1) + line }.join
 
@@ -201,5 +201,10 @@ class Translator
         code += "\n#{ind}}"
 
         code
+    end
+
+    def visit_fn_call(node)
+        args_str = node.parameters.map { |param| param.visit(self) }.join(", ")
+         "#{node.name}(#{args_str});"
     end
 end

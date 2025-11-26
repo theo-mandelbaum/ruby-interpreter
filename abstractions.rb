@@ -674,6 +674,22 @@ module Function
             visitor.visit_fn_def(self)
         end
     end
+
+    class Call
+        include ASTComparable
+        attr_accessor :name, :parameters, :body, :start_idx, :end_idx
+
+        def initialize(name, parameters = [], start_idx = nil, end_idx = nil)
+            @name = name
+            @parameters = parameters
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+        
+        def visit(visitor)
+            visitor.visit_fn_call(self)
+        end
+    end
 end
 
 module Tokenization
