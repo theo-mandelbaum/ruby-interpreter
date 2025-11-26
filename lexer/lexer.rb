@@ -177,8 +177,12 @@ class Lexer
                  when 'elsif' then :cond_elsif
                  when 'else' then :cond_else
                  when 'while' then :while
+<<<<<<< HEAD
                  when 'for' then :for_each
                  when 'in' then :in
+=======
+                 when 'function' then :fn_def
+>>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
                  else :identifier
                  end
           tokens << create_token(type, value, start_index)

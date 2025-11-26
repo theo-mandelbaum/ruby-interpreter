@@ -542,6 +542,7 @@ class Evaluator
         end
     end
 
+<<<<<<< HEAD
     def visit_for_each(node)
         start_val = evaluate(node.start_expr)
         end_val = evaluate(node.end_expr)
@@ -553,6 +554,28 @@ class Evaluator
         end
 
         last_value
+=======
+    def visit_fn_def(node)
+        @runtime.add_func(node.name, node)
+    end
+
+    def visit_fn_call(node)
+        fn = @runtime.get_func(node.name)
+        new_runtime = Misc::Runtime.new()
+
+        node.parameters.each_with_index do { |arg, i| 
+            param_name = fn.parameters[i]
+            arg_val = arg.node.visit(self)
+            new_runtime.set_var(param_name, arg_val)
+        }
+
+        old_runtime = @runtime
+        @runtime = new_runtime
+        result = fn.body.visit(self)
+        @runtime = old_runtime
+
+        result
+>>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
     end
 
     def evaluate(node)

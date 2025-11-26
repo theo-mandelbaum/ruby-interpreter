@@ -120,15 +120,15 @@ class Translator
     end
 
     def visit_print(node)
-        "print #{node.node.visit(self)}"
+        "print #{node.node.visit(self)};"
     end
 
     def visit_return(node)
-        "return #{node.node.visit(self)}"
+        "return #{node.node.visit(self)};"
     end
 
     def visit_assign_st(node)
-        "#{node.left_node.visit(self)} = #{node.right_node.visit(self)}"
+        "#{node.left_node.visit(self)} = #{node.right_node.visit(self)};"
     end
 
     def visit_block(node)
@@ -174,20 +174,26 @@ class Translator
         node.body.visit(self)
     end
 
+<<<<<<< HEAD
     def visit_while(node, indent = 0)
         ind = " " * indent
+=======
+    def visit_while(node, indent)
+        ind = "  " * indent
+>>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
 
         # Get the while condition and body
         condition_code = node.condition.visit(self)
-        then_code = node.body.visit(self)
-        then_code = then_code.lines.map { |line| "  " * (indent + 1) + line }.join
+        body_code = node.body.visit(self)
+        body_code = body_code.lines.map { |line| "  " * (indent + 1) + line }.join
 
-        code = "#{ind}while #{condition_code} {\n#{then_code}"
+        code = "#{ind}while #{condition_code} {\n#{body_code}"
         code += "\n#{ind}}"
 
         code
     end
 
+<<<<<<< HEAD
     def visit_for_each(node, indent = 0)
         ind = " " * indent
         start_code = node.start_expr.visit(self)
@@ -197,5 +203,25 @@ class Translator
         body_lines = body_result.lines.map { |line| "  " * (indent + 2) + line }.join
 
         "#{ind}for (int #{node.var_name} = #{start_code}; #{node.var_name} <= #{end_code}; #{node.var_name}++) {\n#{body_lines}\n#{ind}}"
+=======
+    def visit_fn_def(node, indent)
+        ind = "  " * indent
+
+        name = node.name
+        params = node.parameters
+        param_string = node.parameters.map { |param| param.visit(self) }.join(", ")
+        body_code = node.body.visit(self)
+        body_code = body_code.lines.map { |line| "  " * (indent + 1) + line }.join
+
+        code = "#{ind}function #{name}(#{param_string}) {\n#{body_code}"
+        code += "\n#{ind}}"
+
+        code
+    end
+
+    def visit_fn_call(node)
+        args_str = node.parameters.map { |param| param.visit(self) }.join(", ")
+         "#{node.name}(#{args_str});"
+>>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
     end
 end
