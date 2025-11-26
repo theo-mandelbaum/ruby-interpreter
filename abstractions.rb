@@ -642,6 +642,24 @@ module Loop
             visitor.visit_while(self)
         end
     end
+
+    class ForEach
+        include ASTComparable
+        attr_accessor :var_name, :start_expr, :end_expr, :body, :start_idx, :end_idx
+
+        def initialize(var_name, start_expr, end_expr, body, start_idx = nil, end_idx = nil)
+            @var_name = var_name
+            @start_expr = start_expr
+            @end_expr = end_expr
+            @body = body
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(visitor)
+            visitor.visit_for_each(self)
+        end
+    end
 end
 
 module Tokenization

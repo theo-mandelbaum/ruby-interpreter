@@ -542,6 +542,19 @@ class Evaluator
         end
     end
 
+    def visit_for_each(node)
+        start_val = evaluate(node.start_expr)
+        end_val = evaluate(node.end_expr)
+        last_value = nil
+
+        (start_val..end_val).each do |i|
+            set_variable(node.var_name, i)
+            last_value = evaluate(node.body)
+        end
+
+        last_value
+    end
+
     def evaluate(node)
         node.visit(self)
     end

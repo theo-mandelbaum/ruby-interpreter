@@ -105,6 +105,8 @@ class Parser
             node = parse_if_stmt()
         when :while
             node = parse_while()
+        when :for_each
+            node = parse_for_each()
         else
             node = parse_expr()
         end
@@ -201,6 +203,26 @@ class Parser
         end_i = body.end_idx
 
         Loop::While.new(condition, body, start_i, end_i)
+    end
+
+    def parse_for_each()
+        token = current_token()
+        start_i = token.start_idx
+        advance()
+
+        var_token = current_token
+        var_name = var_token.src
+        expect(:identifier)
+        expect(:in)
+
+        expect(:lbracket)
+        start_expr = parse_expr()
+        expect(:comma)
+        end_expr = parse_expr()
+        expect(:rbracket)
+
+        body = has(:lbrace) ? parse_block() : parse_stmt()
+        Loop::ForEach.new(var_name, start_expr, end_expr, body, start_i, body.end_idx)
     end
 
     def parse_assign()
