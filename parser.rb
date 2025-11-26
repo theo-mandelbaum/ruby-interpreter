@@ -105,13 +105,10 @@ class Parser
             node = parse_if_stmt()
         when :while
             node = parse_while()
-<<<<<<< HEAD
         when :for_each
             node = parse_for_each()
-=======
         when :fn_def
             node = parse_fn_def()
->>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
         else
             node = parse_expr()
         end

@@ -174,13 +174,8 @@ class Translator
         node.body.visit(self)
     end
 
-<<<<<<< HEAD
     def visit_while(node, indent = 0)
         ind = " " * indent
-=======
-    def visit_while(node, indent)
-        ind = "  " * indent
->>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
 
         # Get the while condition and body
         condition_code = node.condition.visit(self)
@@ -193,7 +188,6 @@ class Translator
         code
     end
 
-<<<<<<< HEAD
     def visit_for_each(node, indent = 0)
         ind = " " * indent
         start_code = node.start_expr.visit(self)
@@ -203,7 +197,8 @@ class Translator
         body_lines = body_result.lines.map { |line| "  " * (indent + 2) + line }.join
 
         "#{ind}for (int #{node.var_name} = #{start_code}; #{node.var_name} <= #{end_code}; #{node.var_name}++) {\n#{body_lines}\n#{ind}}"
-=======
+    end
+    
     def visit_fn_def(node, indent)
         ind = "  " * indent
 
@@ -222,6 +217,5 @@ class Translator
     def visit_fn_call(node)
         args_str = node.parameters.map { |param| param.visit(self) }.join(", ")
          "#{node.name}(#{args_str});"
->>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
     end
 end

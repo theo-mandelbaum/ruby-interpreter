@@ -542,7 +542,6 @@ class Evaluator
         end
     end
 
-<<<<<<< HEAD
     def visit_for_each(node)
         start_val = evaluate(node.start_expr)
         end_val = evaluate(node.end_expr)
@@ -554,7 +553,8 @@ class Evaluator
         end
 
         last_value
-=======
+    end
+    
     def visit_fn_def(node)
         @runtime.add_func(node.name, node)
     end
@@ -575,7 +575,6 @@ class Evaluator
         @runtime = old_runtime
 
         result
->>>>>>> 1e1189813a097e5b572fb206e0f72851fcd290f7
     end
 
     def evaluate(node)
