@@ -2,12 +2,23 @@ program = block ;
 
 block = stmt* ;
 
-stmt = "while" expr stmt
+stmt = fn_def
+         | fn_call ";"
+         | for expr stmt
+         | "while" expr stmt
          | "if" expr stmt ("elsif" expr stmt )* ("else" stmt )?
          | "return" expr ";"
          | ID "=" expr ";"
          | "print" expr ";"
          | expr ";" ;
+
+fn_def = "function" ID "(" params? ")" block
+
+params = ID ("," ID)*
+
+fn_call = ID "(" args? ")"
+
+args = expr ("," expr)*
 
 expr = level0 ;
 
@@ -40,6 +51,7 @@ levelN = INT
        | BOOL
        | STRING
        | ID
+       | fn_call
        | NULL
        | "(" expr ")"
        | cast ;
