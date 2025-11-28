@@ -4,7 +4,7 @@ block = stmt* ;
 
 stmt = fn_def
          | fn_call ";"
-         | for expr stmt
+         | "for" ID "in" "[" INT "," INT "]" stmt
          | "while" expr stmt
          | "if" expr stmt ("elsif" expr stmt )* ("else" stmt )?
          | "return" expr ";"

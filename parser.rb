@@ -472,7 +472,25 @@ class Parser
             error("Expected identifier")
         end
         advance()
-        Misc::Var_reference.new(token.src, token.start_idx, token.end_idx)
+        if has(:lparen)
+            advance()
+            start_i = token.start_idx
+            var_name = token.src
+            args = []
+            unless has(:rparen)
+                args << parse_expr()
+                while has(:comma)
+                    advance()
+                    args << parse_expr()
+                end
+            end
+            end_token = expect(:rparen)
+            end_i = end_token.end_idx
+            Function::Call.new(var_name, args, start_i, end_i)
+        else
+            advance()
+            Misc::Var_reference.new(token.src, token.start_idx, token.end_idx)
+        end
     end
 
     def parse_null()

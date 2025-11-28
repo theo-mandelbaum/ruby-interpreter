@@ -1,3 +1,2 @@
 Int Int
-num = a ** b;
-return num / 2;
+print double(4 + 1);

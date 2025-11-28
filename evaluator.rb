@@ -563,15 +563,19 @@ class Evaluator
         fn = @runtime.get_func(node.name)
         new_runtime = Misc::Runtime.new()
 
-        node.parameters.each_with_index do { |arg, i| 
+        node.parameters.each_with_index do |arg, i| 
             param_name = fn.parameters[i]
             arg_val = arg.node.visit(self)
             new_runtime.set_var(param_name, arg_val)
-        }
+        end
 
         old_runtime = @runtime
         @runtime = new_runtime
-        result = fn.body.visit(self)
+        begin
+            result = fn.body.visit(self)
+        rescue ReturnSignal => e
+            result = Primitive::Null.new(nil, node.start_idx, node.end_idx)
+        end
         @runtime = old_runtime
 
         result
