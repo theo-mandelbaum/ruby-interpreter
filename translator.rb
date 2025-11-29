@@ -194,7 +194,7 @@ class Translator
         end_code = node.end_expr.visit(self)
 
         body_result = node.body.visit(self)
-        body_lines = body_result.lines.map { |line| "  " * (indent + 2) + line }.join
+        body_lines = body_result.lines.map { |line| "  " * (indent + 1) + line }.join
 
         "#{ind}for (#{node.var_name} = #{start_code}; #{node.var_name} <= #{end_code}; #{node.var_name}++) {\n#{body_lines}\n#{ind}}"
     end

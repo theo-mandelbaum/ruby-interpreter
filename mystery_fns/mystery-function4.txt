@@ -1,6 +1,6 @@
-Float
-if x > y {
-  return 1;
-} else {
-  return 0;
+Int
+sum = a;
+for (i = 0; i <= 100; i++) {
+  sum = sum + i;
 }
+print sum;

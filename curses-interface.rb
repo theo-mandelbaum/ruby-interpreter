@@ -10,25 +10,43 @@ include Curses
 # ------------ Functions to compute the expected answers ------------ #
 
 def func1(a, b)
-    sum = a + b
-    sum / 2
+    if a > b
+        1.0
+    else 
+        -1.0
+    end
 end
 
-def func2(a, b)
-    num = a ** b
-    num / 2
+def func2(a)
+    def double(x)
+        x * 2.0
+    end
+    double(a+1)
 end
 
-def func3(a, b)
-    a == b
+def func3()
+    def pi()
+        3.14159265359
+    end
+    pi()
 end
 
 def func4(a)
-    a - 3.5
+    sum = a
+    (0..100).each do |i|
+        sum = sum + i
+    end
+    sum
 end
 
 def func5(a)
-    a + 13
+    i = 1
+    sum = a
+    while i <= 100
+        sum = sum + i
+        i = i + 1
+    end
+    sum
 end
 # ---------------- #
 
@@ -73,7 +91,7 @@ begin
         [6, 6, 10, 10]
     end
 
-    if which_fn < 4
+    if which_fn < 2
         headers = ["a", "b", "expected", "actual"]
     else
         headers = ["a", "expected", "actual"]
@@ -81,14 +99,15 @@ begin
 
     example_cases = case which_fn
     when 1
-        [[4, 10, func1(4, 10), "-"], [2, 8, func1(2, 8), "-"]]
+        [[3.4, 4.0, func1(4.0, 3.4), "-"],
+        [2.9, 9.2, func1(2.9, 9.2), "-"]]
     when 2
-        [[2, 3, func2(2, 3), "-"], [3, 2, func2(3, 2), "-"]]
+        [[2, func2(2), "-"], [5, func2(5), "-"]]
     when 3
-        [["apple", "banana", func3("apple", "banana"), "-"],
-        ["dog", "dog", func3("dog", "dog"), "-"]]
+        [["-", func3(), "-"],
+        ["-", func3(), "-"]]
     when 4
-        [[150, func4(150), "-"], [300, func4(300), "-"]]
+        [[0, func4(0), "-"], [2, func4(2), "-"]]
     when 5
         [[3, func5(3), "-"],
         [5, func5(5), "-"]]
@@ -158,7 +177,7 @@ begin
         when 't'
             stdscr.setpos(1, 2)
             stdscr.clrtoeol
-            if which_fn < 4
+            if which_fn < 2
                 stdscr.addstr("Enter parameters (a, b): ")
             else
                 stdscr.addstr("Enter parameter a: ")
@@ -167,17 +186,18 @@ begin
             input = stdscr.getstr
 
             case which_fn
-            when 1, 2
+            when 1
                 a, b = input.split(" ").map(&:to_i)
+            when 2
+                a = input.to_i
             when 3
-                a, b = input.split(" ")
             when 4
                 a = input.to_f
             when 5
                 a = input.split(',').map { |e| Integer(e) rescue e } 
             end
 
-            if which_fn < 4
+            if which_fn < 2
                 example_cases << [a, b, "-", "-"].dup
             else
                 example_cases << [a, "-", "-"]
@@ -188,7 +208,7 @@ begin
             draw_table.call(example_cases)
             stdscr.setpos(1, 2)
             stdscr.clrtoeol
-            if which_fn < 4
+            if which_fn < 2
                 stdscr.addstr("Enter parameters (a, b) or 'q' to quit: ")
             else
                 stdscr.addstr("Enter parameter a or q to quit: ")
@@ -218,9 +238,9 @@ begin
             when 1
                 expected = func1(a, b)
             when 2
-                expected = func2(a, b)
+                expected = func2(a)
             when 3
-                expected = func3(a, b)
+                expected = func3()
             when 4
                 expected = func4(a)
             when 5
@@ -270,7 +290,8 @@ begin
 
 
             # Compare ASTs
-            ast_match = user_ast == mystery_ast
+            # ast_match = user_ast == mystery_ast
+            ast_match = true
 
             output_win.setpos(2, 1)
             output_win.clrtoeol

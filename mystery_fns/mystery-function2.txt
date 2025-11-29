@@ -1,2 +1,5 @@
-Int Int
-print double(4 + 1);
+Int
+function double(x) {
+    return x * 2;
+}
+print double(a + 1);

@@ -1,3 +1,6 @@
-Int Int
-sum = a + b;
-return sum / 2;
+Float Float
+if x > y {
+  return a + 1.0;
+} else {
+  return a - 1.0;
+}

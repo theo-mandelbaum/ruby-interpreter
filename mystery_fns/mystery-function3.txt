@@ -1,4 +1,5 @@
-String String
-function double(x) {
-  return x + x;
+
+function pi() {
+  return 3.14159265359;
 }
+print pi();

@@ -113,7 +113,7 @@ class Parser
             node = parse_expr()
         end
 
-        expect(:semicolon) unless [:fn_def, :while, :cond_if, :lbrace].include?(token.type)
+        expect(:semicolon) unless [:fn_def, :while, :cond_if, :lbrace, :for_each].include?(token.type)
         node
     end
 
@@ -122,13 +122,13 @@ class Parser
         start_i = token.start_idx
         advance()
 
-        name = parse_identifier()
+        name = parse_identifier(allow_call: false)
         expect(:lparen)
         params = []
         if has(:identifier)
-            params << parse_identifier()
+            params << parse_identifier(allow_call: false)
             while has(:comma)
-                params << parse_identifier()
+                params << parse_identifier(allow_call: false)
             end
         end
         expect(:rparen)
@@ -234,19 +234,30 @@ class Parser
         start_i = token.start_idx
         advance()
 
-        var_token = current_token
-        var_name = var_token.src
-        expect(:identifier)
-        expect(:in)
+        expect(:lparen)
 
-        expect(:lbracket)
-        start_expr = parse_expr()
-        expect(:comma)
-        end_expr = parse_expr()
-        expect(:rbracket)
+        init = parse_assign()
+        var_name = init.left_node.node
+        start_val = init.right_node
+        
+        expect(:semicolon)
+
+        condition = parse_expr()
+        if condition.is_a?(Relational::Less_than_or_equal) || condition_expr.is_a?(Relational::Less_than)
+            end_val = condition.right_node
+        else
+            error("Unsupported loop condition: must be i < end or i <= end")
+        end
+
+        expect(:semicolon)
+
+        advance() until has(:rparen)
+
+        expect(:rparen)
 
         body = has(:lbrace) ? parse_block() : parse_stmt()
-        Loop::ForEach.new(var_name, start_expr, end_expr, body, start_i, body.end_idx)
+
+        Loop::ForEach.new(var_name, start_val, end_val, body, start_i, body.end_idx)
     end
 
     def parse_assign()
@@ -466,16 +477,17 @@ class Parser
         Primitive::String.new(token.src, token.start_idx, token.end_idx)
     end
 
-    def parse_identifier()
+    def parse_identifier(allow_call: true)
         token = current_token()
         if token.type != :identifier
             error("Expected identifier")
         end
         advance()
-        if has(:lparen)
+        var_name = token.src
+        start_i = token.start_idx
+
+        if allow_call && has(:lparen)
             advance()
-            start_i = token.start_idx
-            var_name = token.src
             args = []
             unless has(:rparen)
                 args << parse_expr()
@@ -484,14 +496,14 @@ class Parser
                     args << parse_expr()
                 end
             end
-            end_token = expect(:rparen)
-            end_i = end_token.end_idx
+            expect(:rparen)
+            end_i = @tokens[@position - 1].end_idx
             Function::Call.new(var_name, args, start_i, end_i)
         else
-            advance()
-            Misc::Var_reference.new(token.src, token.start_idx, token.end_idx)
+            Misc::Var_reference.new(var_name, start_i, token.end_idx)
         end
     end
+
 
     def parse_null()
         token = current_token()
