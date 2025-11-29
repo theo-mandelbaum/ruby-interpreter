@@ -196,7 +196,7 @@ class Translator
         body_result = node.body.visit(self)
         body_lines = body_result.lines.map { |line| "  " * (indent + 2) + line }.join
 
-        "#{ind}for (int #{node.var_name} = #{start_code}; #{node.var_name} <= #{end_code}; #{node.var_name}++) {\n#{body_lines}\n#{ind}}"
+        "#{ind}for (#{node.var_name} = #{start_code}; #{node.var_name} <= #{end_code}; #{node.var_name}++) {\n#{body_lines}\n#{ind}}"
     end
     
     def visit_fn_def(node, indent)
