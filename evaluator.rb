@@ -508,24 +508,33 @@ class Evaluator
 
     def visit_cond_if(node)
         condition_value = evaluate(node.condition)
-        if !(condition_value.nil? || condition_value == false)
-            evaluate(node.then_body)
-        else
-            handled = false
-            node.elsif_nodes.each do |elsif_node|
-                elsif_condition_value = evaluate(elsif_node.condition)
-                if !(elsif_condition_value.nil? || elsif_condition_value == false)
-                    evaluate(elsif_node.body)
-                    handled = true
-                    break
-                end
+
+        if !condition_value.is_a?(Primitive::Bool)
+            raise "Condition must evaluate to a boolean"
+        end
+
+        if condition_value.value
+            return evaluate(node.then_body)
+        end
+
+        node.elsif_nodes.each do |elsif_node|
+            elsif_value = evaluate(elsif_node.condition)
+
+            if !elsif_value.is_a?(Primitive::Bool)
+            raise "Condition must evaluate to a boolean"
             end
 
-            unless handled
-                evaluate(node.else_node.body) if node.else_node
+            if elsif_value.value
+            return evaluate(elsif_node.body)
             end
         end
-    end
+
+        if node.else_node
+            return evaluate(node.else_node.body)
+        end
+
+        Primitive::Null.new
+        end
 
     def visit_cond_elsif(node)
     end

@@ -99,7 +99,7 @@ begin
 
     example_cases = case which_fn
     when 1
-        [[3.4, 4.0, func1(4.0, 3.4), "-"],
+        [[3.4, 4.0, func1(3.4, 4.0), "-"],
         [2.9, 9.2, func1(2.9, 9.2), "-"]]
     when 2
         [[2, func2(2), "-"], [5, func2(5), "-"]]
@@ -291,61 +291,45 @@ begin
             mystery_ast = mystery_parsed.parse
 
             # set up runtime with the example_cases params
-        #     runtime = Misc::Runtime.new
-        #     latest_case = example_cases.last
-        #     case which_fn
-        #     when 1
-        #         runtime.set_var("a", Primitive::Float.new(latest_case[0]))
-        #         runtime.set_var("b", Primitive::Float.new(latest_case[1]))
-        #     when 2
-        #         runtime.set_var("a", Primitive::Int.new(latest_case[0]))
-        #     when 3
-        #         # no params
-        #     when 4
-        #         runtime.set_var("a", Primitive::Float.new(latest_case[0]))
-        #     when 5
-        #         runtime.set_var("a", Primitive::Int.new(latest_case[0]))
-        #     end
+            runtime = Misc::Runtime.new
+            latest_case = example_cases.last
+            case which_fn
+            when 1
+                runtime.set_var("a", Primitive::Float.new(latest_case[0]))
+                runtime.set_var("b", Primitive::Float.new(latest_case[1]))
+            when 2
+                runtime.set_var("a", Primitive::Int.new(latest_case[0]))
+            when 3
+                # no params
+            when 4
+                runtime.set_var("a", Primitive::Float.new(latest_case[0]))
+            when 5
+                runtime.set_var("a", Primitive::Int.new(latest_case[0]))
+            end
 
-        #     # evaluate the user_ast
-        #     evaluator = Evaluator.new(runtime)
-        #     actual_output = nil
-        #     begin
-        #         result = evaluator.evaluate(user_ast)
-        #         if (result.is_a?(Primitive::Int) || result.is_a?(Primitive::Float) || result.is_a?(Primitive::Bool) || result.is_a?(Primitive::String))
-        #             actual_output = result.value
-        #         elsif result.is_a?(Primitive::Null)
-        #             actual_output = nil
-        #         else
-        #             result.to_s
-        #         end
-        #     rescue => e
-        #         actual_output = "Error: #{e.message}"
-        #     end
+            # evaluate the user_ast
+            evaluator = Evaluator.new(runtime)
+            actual_output = nil
+            begin
+                result = evaluator.evaluate(user_ast)
+                if (result.is_a?(Primitive::Int) || result.is_a?(Primitive::Float) || result.is_a?(Primitive::Bool) || result.is_a?(Primitive::String))
+                    actual_output = result.value
+                elsif result.is_a?(Primitive::Null)
+                    actual_output = nil
+                else
+                    result.to_s
+                end
+            rescue => e
+                actual_output = "Error: #{e.message}"
+            end
 
-        #     # update table
-        #     latest_index = example_cases.length - 1
-        #     example_cases[latest_index][-1] = actual_output
-        #     draw_table.call(example_cases)
+            # update table
+            latest_index = example_cases.length - 1
+            example_cases[latest_index][-1] = actual_output
+            draw_table.call(example_cases)
 
-        #     # check correctness
-        #     output_win.setpos(2, 1)
-        #     output_win.clrtoeol
-
-        #     expected = example_cases[latest_index][-2]
-        #     if actual_output == expected
-        #         output_win.addstr("Code was correct and matched the mystery function!")
-        #     else
-        #         output_win.addstr("Code was incorrect.")
-        #     end
-        #     output_win.refresh
-
-        # when 'q'
-        #     break
-                    # Compare ASTs
+            # Compare ASTs
             ast_match = user_ast == mystery_ast
-            # ast_match = user_ast == mystery_ast
-            ast_match = true
 
             output_win.setpos(2, 1)
             output_win.clrtoeol
