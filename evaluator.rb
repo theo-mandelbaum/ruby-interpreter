@@ -583,9 +583,10 @@ class Evaluator
         begin
             result = fn.body.visit(self)
         rescue ReturnSignal => e
-            result = Primitive::Null.new(nil, node.start_idx, node.end_idx)
+            result = e.value
+        ensure
+            @runtime = old_runtime
         end
-        @runtime = old_runtime
 
         result
     end
