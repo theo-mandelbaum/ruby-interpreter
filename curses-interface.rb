@@ -168,7 +168,11 @@ begin
         # Get new params
         stdscr.setpos(1, 2)
         stdscr.clrtoeol
-        stdscr.addstr("[t] to test new arguments   [c] test a code input   [q] quit: ")
+        if which_fn == 3
+            stdscr.addstr("This code takes no arguments   [c] test a code input   [q] quit: ")
+        else
+            stdscr.addstr("[t] to test new arguments   [c] test a code input   [q] quit: ")
+        end
         stdscr.refresh
 
         action = stdscr.getstr.chr.downcase
