@@ -11,9 +11,9 @@ include Curses
 
 def func1(a, b)
     if a > b
-        1.0
+        a + 1.0
     else 
-        -1.0
+        a - 1.0
     end
 end
 
@@ -187,7 +187,7 @@ begin
 
             case which_fn
             when 1
-                a, b = input.split(" ").map(&:to_i)
+                a, b = input.split(" ").map(&:to_f)
             when 2
                 a = input.to_i
             when 3
