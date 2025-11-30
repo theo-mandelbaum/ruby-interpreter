@@ -175,7 +175,7 @@ class Parser
             advance()
             elsif_condition = parse_expr()
             elsif_body = has(:lbrace) ? parse_block() : parse_stmt()
-            elsif_nodes << Conditional::Elsif.new({ condition: elsif_condition, body: elsif_body }, elsif_token.start_idx, elsif_body.end_idx)
+            elsif_nodes << Conditional::Elsif.new(elsif_condition, elsif_body, elsif_token.start_idx, elsif_body.end_idx)
         end
 
         # parse the option else stmt
@@ -187,12 +187,14 @@ class Parser
             else_node = Conditional::Else.new(else_body, else_token.start_idx, else_body.end_idx)
         end
 
-        Conditional::If.new({
-            condition: condition,
-            then_body: then_body,
-            elsif_nodes: elsif_nodes,
-            else_node: else_node
-        }, start_i, (else_node || (elsif_nodes.empty? ? then_body : elsif_nodes[-1])).end_idx)
+        Conditional::If.new(
+            condition,
+            then_body,
+            elsif_nodes,
+            else_node,
+            start_i,
+            (else_node || (elsif_nodes.empty? ? then_body : elsif_nodes[-1])).end_idx
+        )
     end
 
     def parse_elsif_stmt()
@@ -237,13 +239,16 @@ class Parser
         expect(:lparen)
 
         init = parse_assign()
-        var_name = init.left_node.node
+        var_name = if init.left_node.node.is_a?(Primitive::String)
+               init.left_node.node
+           else
+               Primitive::String.new(init.left_node.node, init.left_node.start_idx, init.left_node.end_idx)
+           end
         start_val = init.right_node
-        
         expect(:semicolon)
 
         condition = parse_expr()
-        if condition.is_a?(Relational::Less_than_or_equal) || condition_expr.is_a?(Relational::Less_than)
+        if condition.is_a?(Relational::Less_than_or_equal) || condition.is_a?(Relational::Less_than)
             end_val = condition.right_node
         else
             error("Unsupported loop condition: must be i < end or i <= end")
@@ -266,7 +271,12 @@ class Parser
         advance()
         expect(:assign)
         expr = parse_expr()
-        Misc::Assign_state.new(Misc::Var_reference.new(name, token.start_idx, token.end_idx), expr, token.start_idx, expr.end_idx)
+        Misc::Assign_state.new(
+            Misc::Var_reference.new(Primitive::String.new(name, token.start_idx, token.end_idx), token.start_idx, token.end_idx),
+            expr,
+            token.start_idx,
+            expr.end_idx
+        )
     end
 
     def parse_expr()
@@ -500,7 +510,7 @@ class Parser
             end_i = @tokens[@position - 1].end_idx
             Function::Call.new(var_name, args, start_i, end_i)
         else
-            Misc::Var_reference.new(var_name, start_i, token.end_idx)
+            Misc::Var_reference.new(Primitive::String.new(var_name, start_i, token.end_idx), start_i, token.end_idx)
         end
     end
 

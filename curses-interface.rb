@@ -265,7 +265,7 @@ begin
                 user_code << line
             end
 
-            # binding.break
+            # Lex and parse the code
             user_lexed = Lexer.new(user_code.join("\n"))
             user_tokens = user_lexed.lexer
             # puts "\n\n\n\n\n\n\n\n\n\n\n\\n\n\n\n"
@@ -276,32 +276,54 @@ begin
             user_ast = user_parsed.parse
             # puts user_ast
 
-            # Parse mystery function from file
-            mystery_code = lines[1..-1].join("\n")
-            mystery_lexed = Lexer.new(mystery_code)
-            mystery_tokens = mystery_lexed.lexer
-            # puts "\n\n\n\n\n\n\n\n\n\n\n\\n\n\n\n"
-            # user_tokens.each_with_index do |t, i|
-            #     puts "#{i}: #{t.type} '#{t.src}'"
-            # end
-            mystery_parsed = Parser.new(mystery_tokens)
-            mystery_ast = mystery_parsed.parse
-            # puts mystery_ast
+            # set up runtime with the example_cases params
+            runtime = Misc::Runtime.new
+            latest_case = example_cases.last
+            case which_fn
+            when 1
+                runtime.set_var("a", Primitive::Float.new(latest_case[0]))
+                runtime.set_var("b", Primitive::Float.new(latest_case[1]))
+            when 2
+                runtime.set_var("a", Primitive::Int.new(latest_case[0]))
+            when 3
+                # no params
+            when 4
+                runtime.set_var("a", Primitive::Float.new(latest_case[0]))
+            when 5
+                runtime.set_var("a", Primitive::Int.new(latest_case[0]))
+            end
 
+            # evaluate the user_ast
+            evaluator = Evaluator.new(runtime)
+            actual_output = nil
+            begin
+                result = evaluator.evaluate(user_ast)
+                if (result.is_a?(Primitive::Int) || result.is_a?(Primitive::Float) || result.is_a?(Primitive::Bool) || result.is_a?(Primitive::String))
+                    actual_output = result.value
+                elsif result.is_a?(Primitive::Null)
+                    actual_output = nil
+                else
+                    result.to_s
+                end
+            rescue => e
+                actual_output = "Error: #{e.message}"
+            end
 
-            # Compare ASTs
-            # ast_match = user_ast == mystery_ast
-            ast_match = true
+            # update table
+            latest_index = example_cases.length - 1
+            example_cases[latest_index][-1] = actual_output
+            draw_table.call(example_cases)
 
+            # check correctness
             output_win.setpos(2, 1)
             output_win.clrtoeol
 
-            if ast_match
+            expected = example_cases[latest_index][-2]
+            if actual_output == expected
                 output_win.addstr("Code was correct and matched the mystery function!")
             else
                 output_win.addstr("Code was incorrect.")
             end
-
             output_win.refresh
 
         when 'q'
