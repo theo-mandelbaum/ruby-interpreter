@@ -521,11 +521,11 @@ class Evaluator
             elsif_value = evaluate(elsif_node.condition)
 
             if !elsif_value.is_a?(Primitive::Bool)
-            raise "Condition must evaluate to a boolean"
+                raise "Condition must evaluate to a boolean"
             end
 
             if elsif_value.value
-            return evaluate(elsif_node.body)
+                return evaluate(elsif_node.body)
             end
         end
 
@@ -533,7 +533,7 @@ class Evaluator
             return evaluate(node.else_node.body)
         end
 
-        Primitive::Null.new
+        Primitive::Null.new(nil)
         end
 
     def visit_cond_elsif(node)
