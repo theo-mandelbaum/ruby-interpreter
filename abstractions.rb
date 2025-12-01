@@ -197,6 +197,34 @@ module Operation
             visitor.visit_neg(self)
         end
     end
+
+    class Increment
+        def initialize(var_ref, start_idx, end_idx)
+            @var_ref = var_ref
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(evaluator)
+            val = evaluator.runtime.get_var(@var_ref.node.node.value)
+            evaluator.runtime.set_var(@var_ref.node.node.value, val + 1)
+            val
+        end
+    end
+
+    class Decrement
+        def initialize(var_ref, start_idx, end_idx)
+            @var_ref = var_ref
+            @start_idx = start_idx
+            @end_idx = end_idx
+        end
+
+        def visit(evaluator)
+            val = evaluator.runtime.get_var(@var_ref.node.node.value)
+            evaluator.runtime.set_var(@var_ref.node.node.value, val - 1)
+            val
+        end
+    end
 end
 
 module Logical

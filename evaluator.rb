@@ -559,6 +559,23 @@ class Evaluator
 
         last_value
     end
+
+    def visit_unary_op(node)
+        case node.operator
+        when '++'
+            var_name = node.operand.node.value
+            current_val = @runtime.get_var(var_name)
+            @runtime.set_var(var_name, current_val + 1)
+            return current_val
+        when '--'
+            var_name = node.operand.node.value
+            current_val = @runtime.get_var(var_name)
+            @runtime.set_var(var_name, current_val - 1)
+            return current_val
+        else
+            raise "Unknown unary operator #{node.operator}"
+        end
+    end
     
     def visit_fn_def(node)
         func_name = node.name.node.value
