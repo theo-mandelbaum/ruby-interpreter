@@ -416,7 +416,7 @@ class Parser
 
     def parse_levelN()
         token = current_token()
-        case token.type
+        expr = case token.type
         when :int
             parse_int()
         when :float
@@ -431,24 +431,23 @@ class Parser
             parse_null()
         when :lparen
             advance()
-            expr = parse_expr()
+            inner_expr = parse_expr()
             expect(:rparen)
-            expr
-        when :Float_to_int
-            advance()
-            expect(:lparen)
-            expr = parse_expr()
-            expect(:rparen)
-            Casting::Float_to_int.new(expr)
-        when :Int_to_float
-            advance()
-            expect(:lparen)
-            expr = parse_expr()
-            expect(:rparen)
-            Casting::Int_to_float.new(expr)
+            inner_expr
         else
             error("Unexpected token #{token.type}")
         end
+
+        while has(:increment) || has(:decrement)
+            op_token = current_token()
+            advance()
+            expr = case op_token.type
+                when :increment then Operation::Increment.new(expr, expr.start_idx, op_token.end_idx)
+                when :decrement then Operation::Decrement.new(expr, expr.start_idx, op_token.end_idx)
+                end
+        end
+
+        expr
     end
 
     def parse_int()

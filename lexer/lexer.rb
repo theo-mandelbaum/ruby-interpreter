@@ -24,12 +24,26 @@ class Lexer
 
       # Arithmetic
       when '+'
-        capture
-        tokens << create_token(:plus, '+', start_index)
+        if @text[@position + 1] == '+'
+                start_index = @position
+                capture
+                capture
+                tokens << create_token(:increment, '++', start_index)
+            else
+                capture
+                tokens << create_token(:plus, '+', @position - 1)
+            end
 
       when '-'
-        capture
-        tokens << create_token(:minus, '-', start_index)
+        if @text[@position + 1] == '-'
+                start_index = @position
+                capture
+                capture
+                tokens << create_token(:decrement, '--', start_index)
+            else
+                capture
+                tokens << create_token(:minus, '-', @position - 1)
+            end
 
       when '*'
         capture

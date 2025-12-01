@@ -209,7 +209,7 @@ begin
                     end
                 end
             when 5
-                a = input.split(',').map { |e| Integer(e) rescue e } 
+                a = input.to_i
             end
 
             if which_fn < 2

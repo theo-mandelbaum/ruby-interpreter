@@ -490,8 +490,9 @@ class Evaluator
         elsif node.left_node.is_a?(Primitive::String)
             var_name = node.left_node.value
             @runtime.set_var(var_name, right_primitive)
-        else
-            raise "Invalid assignment target"
+        elsif node.left_node.is_a?(Misc::Var_reference)
+            var_name = node.left_node.node.value
+            @runtime.set_var(var_name, right_primitive)
         end
 
         right_primitive
@@ -554,26 +555,69 @@ class Evaluator
     end
 
     def visit_while(node)
+        old_runtime = @runtime
+        loop_runtime = Misc::Runtime.new(nil, nil, old_runtime)
+        @runtime = loop_runtime
+
+        last_value = nil
         while true
             condition_value = evaluate(node.condition)
-            break if (condition_value.nil? || condition_value == false)
-            evaluate(node.body)
+            if condition_value.is_a?(Primitive::Bool)
+                break unless condition_value.value
+            else
+                break
+            end
+            last_value = node.body.visit(self)
         end
+
+        @runtime = old_runtime
+        last_value
     end
 
+
     def visit_for_each(node)
-        start_val = evaluate(node.start_expr)
-        end_val = evaluate(node.end_expr)
+        start_val = evaluate(node.start_expr).value
+        end_val = evaluate(node.end_expr).value
         last_value = nil
 
-        (start_val.value..end_val.value).each do |i|
-            # node.var_name is a Primitive::String (see parser), so extract its value
-            var_name = node.var_name.is_a?(Primitive::String) ? node.var_name.value : node.var_name
-            @runtime.set_var(var_name, Primitive::Int.new(i))
-            last_value = evaluate(node.body)
+        old_runtime = @runtime
+
+        loop_runtime = Misc::Runtime.new(nil, nil, old_runtime)
+        @runtime = loop_runtime
+
+        (start_val..end_val).each do |i|
+            # `node.var_name` is a `Primitive::String` (per parser), so store
+            # the variable under its string value key. Otherwise the runtime
+            # lookup (which uses the raw string) won't find the loop variable.
+            var_key = if node.var_name.is_a?(Primitive::String)
+                          node.var_name.value
+                      else
+                          node.var_name
+                      end
+            @runtime.set_var(var_key, Primitive::Int.new(i))
+            last_value = node.body.visit(self)
         end
 
+        @runtime = old_runtime
+
         last_value
+    end
+
+    def visit_unary_op(node)
+        case node.operator
+        when '++'
+            var_name = node.operand.node.value
+            current_val = @runtime.get_var(var_name)
+            @runtime.set_var(var_name, current_val + 1)
+            return current_val
+        when '--'
+            var_name = node.operand.node.value
+            current_val = @runtime.get_var(var_name)
+            @runtime.set_var(var_name, current_val - 1)
+            return current_val
+        else
+            raise "Unknown unary operator #{node.operator}"
+        end
     end
     
     def visit_fn_def(node)
