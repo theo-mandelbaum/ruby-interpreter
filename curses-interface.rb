@@ -200,7 +200,7 @@ begin
             when 4
                 a = input.to_f
             when 5
-                a = input.split(',').map { |e| Integer(e) rescue e } 
+                a = input.to_i
             end
 
             if which_fn < 2

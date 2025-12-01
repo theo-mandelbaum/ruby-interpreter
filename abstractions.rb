@@ -606,7 +606,21 @@ module Misc
         end
 
         def set_var(name, value)
-            @variables[name] = value
+            if @parent && @parent.has_var?(name)
+                @parent.set_var(name, value)
+            else
+                @variables[name] = value
+            end
+        end
+
+        def has_var?(name)
+            if @variables.key?(name)
+                true
+            elsif @parent
+                @parent.has_var?(name)
+            else
+                false
+            end
         end
 
         def get_var(name)
