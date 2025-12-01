@@ -446,7 +446,6 @@ class Evaluator
             raise "#{primitive.value} not a primitive type"
         end
 
-        puts primitive.value
         primitive
     end
 
@@ -467,8 +466,7 @@ class Evaluator
             raise "#{primitive.value} not a primitive type"
         end
 
-        puts primitive.value
-        primitive
+        throw :return, primitive
     end
 
     def visit_assign_st(node)
@@ -489,8 +487,6 @@ class Evaluator
             var_name = node.left_node.value
             @runtime.set_var(var_name, right_primitive)
         end
-        
-        puts right_primitive.value
     end
 
     def visit_block(node)
@@ -565,29 +561,28 @@ class Evaluator
     end
     
     def visit_fn_def(node)
-        @runtime.add_func(node.name, node)
+        func_name = node.name.node.value
+        @runtime.add_func(func_name, node)
     end
 
     def visit_fn_call(node)
         fn = @runtime.get_func(node.name)
-        new_runtime = Misc::Runtime.new()
+        new_runtime = Misc::Runtime.new(nil, nil, @runtime)
 
-        node.parameters.each_with_index do |arg, i| 
-            param_name = fn.parameters[i]
-            arg_val = arg.node.visit(self)
+        node.parameters.each_with_index do |arg, i|
+            param_name = fn.parameters[i].node.value
+            arg_val = arg.visit(self)
             new_runtime.set_var(param_name, arg_val)
         end
 
         old_runtime = @runtime
         @runtime = new_runtime
-        begin
-            result = fn.body.visit(self)
-        rescue ReturnSignal => e
-            result = e.value
-        ensure
-            @runtime = old_runtime
+
+        result = catch(:return) do
+            fn.body.visit(self)
         end
 
+        @runtime = old_runtime
         result
     end
 

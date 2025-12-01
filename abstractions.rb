@@ -553,13 +553,14 @@ module Misc
     end
 
     class Runtime
-        attr_accessor :node, :start_idx, :end_idx
+        attr_accessor :node, :start_idx, :end_idx, :parent
 
-        def initialize(start_idx = nil, end_idx = nil)
+        def initialize(start_idx = nil, end_idx = nil, parent = nil)
             @variables = {}
             @functions = {}
             @start_idx = start_idx
             @end_idx = end_idx
+            @parent = parent
         end
 
         def add_func(name, node)
@@ -569,8 +570,10 @@ module Misc
         def get_func(name)
             if @functions.key?(name)
                 @functions[name]
+            elsif @parent
+                @parent.get_func(name)
             else
-                raise "Variable '#{name}' is not defined"
+                raise "Function '#{name}' is not defined"
             end
         end
 
@@ -581,6 +584,8 @@ module Misc
         def get_var(name)
             if @variables.key?(name)
                 @variables[name]
+            elsif @parent
+                @parent.get_var(name)
             else
                 raise "Variable '#{name}' is not defined"
             end
