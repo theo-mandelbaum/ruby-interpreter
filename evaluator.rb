@@ -487,6 +487,8 @@ class Evaluator
             var_name = node.left_node.value
             @runtime.set_var(var_name, right_primitive)
         end
+
+        right_primitive
     end
 
     def visit_block(node)
@@ -552,8 +554,8 @@ class Evaluator
         end_val = evaluate(node.end_expr)
         last_value = nil
 
-        (start_val..end_val).each do |i|
-            set_variable(node.var_name, i)
+        (start_val.value..end_val.value).each do |i|
+            @runtime.set_var(node.var_name, i)
             last_value = evaluate(node.body)
         end
 
