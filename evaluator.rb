@@ -586,9 +586,8 @@ class Evaluator
         @runtime = loop_runtime
 
         (start_val..end_val).each do |i|
-            # `node.var_name` is a `Primitive::String` (per parser), so store
-            # the variable under its string value key. Otherwise the runtime
-            # lookup (which uses the raw string) won't find the loop variable.
+            # Store the variables with their key as our string value
+            # That way it can later be looked up using our primitive
             var_key = if node.var_name.is_a?(Primitive::String)
                           node.var_name.value
                       else

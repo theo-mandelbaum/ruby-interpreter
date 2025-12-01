@@ -438,6 +438,7 @@ class Parser
             error("Unexpected token #{token.type}")
         end
 
+        # Handle ++ increment and -- decrement
         while has(:increment) || has(:decrement)
             op_token = current_token()
             advance()

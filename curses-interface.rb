@@ -19,7 +19,7 @@ end
 
 def func2(a)
     def double(x)
-        x * 2.0
+        x * 2
     end
     double(a+1)
 end
