@@ -198,7 +198,16 @@ begin
                 a = input.to_i
             when 3
             when 4
-                a = input.to_f
+                # Preserve integer inputs as Integer when possible, otherwise parse Float
+                if input.include?('.')
+                    a = input.to_f
+                else
+                    begin
+                        a = Integer(input)
+                    rescue
+                        a = input.to_f
+                    end
+                end
             when 5
                 a = input.split(',').map { |e| Integer(e) rescue e } 
             end
@@ -304,7 +313,13 @@ begin
             when 3
                 # no params
             when 4
-                runtime.set_var("a", Primitive::Float.new(latest_case[0]))
+                # If user provided an integer, keep it as Int; otherwise use Float
+                val = latest_case[0]
+                if val.is_a?(Integer)
+                    runtime.set_var("a", Primitive::Int.new(val))
+                else
+                    runtime.set_var("a", Primitive::Float.new(val))
+                end
             when 5
                 runtime.set_var("a", Primitive::Int.new(latest_case[0]))
             end

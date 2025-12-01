@@ -553,6 +553,7 @@ module Misc
     end
 
     class Runtime
+        include ASTComparable
         attr_accessor :node, :start_idx, :end_idx, :parent
 
         def initialize(start_idx = nil, end_idx = nil, parent = nil)

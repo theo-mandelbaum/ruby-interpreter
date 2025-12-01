@@ -471,7 +471,7 @@ class Evaluator
 
     def visit_assign_st(node)
         # Type checks
-        right_primitive = node.right_node.visit(self)
+        right_primitive = evaluate(node.right_node)
         if !(
             right_primitive.is_a?(Primitive::Int) ||
             right_primitive.is_a?(Primitive::Float) ||
@@ -483,9 +483,15 @@ class Evaluator
         end
 
         # Create the key, value pair for a variable in the 'variables' hash table
-        if node.left_node.is_a?(Primitive::String)
+        # The parser wraps identifiers in a Var_reference whose .node is a Primitive::String
+        if node.left_node.is_a?(Misc::Var_reference)
+            var_name = node.left_node.node.value
+            @runtime.set_var(var_name, right_primitive)
+        elsif node.left_node.is_a?(Primitive::String)
             var_name = node.left_node.value
             @runtime.set_var(var_name, right_primitive)
+        else
+            raise "Invalid assignment target"
         end
 
         right_primitive
@@ -493,9 +499,15 @@ class Evaluator
 
     def visit_block(node)
         # Loop through all the statements of a block and evaluate them
-        result = Primitive::Null.new(nil, node.start_idx, node.end_idx)
-        node.node.each do |item|
-            result = item.visit(self)
+        # Catch any thrown :return so returns inside blocks (including top-level)
+        # don't become uncaught. If a :return is thrown, catch returns the
+        # primitive value directly.
+        result = catch(:return) do
+            res = Primitive::Null.new(nil, node.start_idx, node.end_idx)
+            node.node.each do |item|
+                res = item.visit(self)
+            end
+            res
         end
         result
     end
@@ -555,7 +567,9 @@ class Evaluator
         last_value = nil
 
         (start_val.value..end_val.value).each do |i|
-            @runtime.set_var(node.var_name, i)
+            # node.var_name is a Primitive::String (see parser), so extract its value
+            var_name = node.var_name.is_a?(Primitive::String) ? node.var_name.value : node.var_name
+            @runtime.set_var(var_name, Primitive::Int.new(i))
             last_value = evaluate(node.body)
         end
 
