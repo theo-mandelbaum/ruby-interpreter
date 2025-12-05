@@ -5,6 +5,8 @@ block = stmt* ;
 stmt = fn_def
          | fn_call ";"
          | "for" ID "in" "[" expr "," expr "]" stmt
+         # Loops and conditionals should be expressions, not statements. We can write
+         # less code if they produce values. We get a ternary operator for free.
          | "while" expr stmt
          | "if" expr stmt ("elsif" expr stmt )* ("else" stmt )?
          | "return" expr ";"

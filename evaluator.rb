@@ -547,9 +547,12 @@ class Evaluator
         Primitive::Null.new(nil)
         end
 
+    # Uhh, why is this blank?
     def visit_cond_elsif(node)
     end
 
+    # This method demonstrates that you don't need an else node type. It
+    # contributes nothing.
     def visit_cond_else(node)
         evaluate(node.body)
     end
@@ -560,6 +563,9 @@ class Evaluator
         @runtime = loop_runtime
 
         last_value = nil
+        # This algorithm is a loop-and-a-half, meaning the condition must be
+        # checked between some of the repeated code. Ruby's loop is made for
+        # this kind of algorithm.
         while true
             condition_value = evaluate(node.condition)
             if condition_value.is_a?(Primitive::Bool)
@@ -628,6 +634,7 @@ class Evaluator
         fn = @runtime.get_func(node.name)
         new_runtime = Misc::Runtime.new(nil, nil, @runtime)
 
+        # Why if the formals and actuals have different sizes?
         node.parameters.each_with_index do |arg, i|
             param_name = fn.parameters[i].node.value
             arg_val = arg.visit(self)

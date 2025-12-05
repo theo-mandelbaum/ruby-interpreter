@@ -122,6 +122,8 @@ class Parser
         start_i = token.start_idx
         advance()
 
+        # AI is adding crazy features that are going to prevent you from understanding
+        # your own code. What's the allow_call for?
         name = parse_identifier(allow_call: false)
         expect(:lparen)
         params = []
@@ -168,6 +170,9 @@ class Parser
         condition = parse_expr()
         then_body = has(:lbrace) ? parse_block() : parse_stmt()
 
+        # Supporting else-if adds unnecessary complexity. If-else works great. If you are
+        # going to add else-if, don't introduce an unnecessary node type that duplicates
+        # your existing types.
         # parse 0 or more elsif instances
         elsif_nodes = []
         while has(:cond_elsif)
@@ -238,6 +243,8 @@ class Parser
 
         expect(:lparen)
 
+        # This should not be parsed as an assignment. Just get the variable name and
+        # assert an equals sign.
         init = parse_assign()
         var_name = if init.left_node.node.is_a?(Primitive::String)
                init.left_node.node
@@ -247,6 +254,7 @@ class Parser
         start_val = init.right_node
         expect(:semicolon)
 
+        # Why is this required?
         condition = parse_expr()
         if condition.is_a?(Relational::Less_than_or_equal) || condition.is_a?(Relational::Less_than)
             end_val = condition.right_node
@@ -256,6 +264,7 @@ class Parser
 
         expect(:semicolon)
 
+        # Why are you skipping over tokens? Junk should cause a syntax error.
         advance() until has(:rparen)
 
         expect(:rparen)
@@ -496,6 +505,7 @@ class Parser
         var_name = token.src
         start_i = token.start_idx
 
+        # Ensuring the legality of calls is not the parser's job.
         if allow_call && has(:lparen)
             advance()
             args = []

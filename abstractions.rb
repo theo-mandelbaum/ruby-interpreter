@@ -580,6 +580,8 @@ module Misc
         end
     end
 
+    # Runtime should be part of the model definition. It's purely an evaluation
+    # concept. It isn't a node and doesn't have a source code location.
     class Runtime
         include ASTComparable
         attr_accessor :node, :start_idx, :end_idx, :parent
@@ -597,6 +599,8 @@ module Misc
         end
 
         def get_func(name)
+            # If the function doesn't exist, return nil. The caller should
+            # decide if that's an error or not, since it's closer to the user.
             if @functions.key?(name)
                 @functions[name]
             elsif @parent
@@ -637,6 +641,9 @@ module Misc
 end
 
 module Conditional
+    # Building a language is hard, but I'm amazed at how much simpler it is to
+    # extend one: just add some keywords or operators to the lexer, some new
+    # parsing methods, and some model classes.
     class If
         include ASTComparable
         attr_accessor :condition, :then_body, :elsif_nodes, :else_node, :start_idx, :end_idx
@@ -671,6 +678,8 @@ module Conditional
         end
     end
 
+    # Elsif doesn't need its own node type. It's just a block, for which you should already
+    # have a node type.
     class Else
         include ASTComparable
         attr_accessor :body, :start_idx, :end_idx
@@ -759,6 +768,8 @@ module Function
 end
 
 module Tokenization
+    # What is this doing here? Tokenization is a lexing concept. It doesn't belong in the
+    # model.
     class Token
         include ASTComparable
         attr_accessor :type, :src, :start_idx, :end_idx

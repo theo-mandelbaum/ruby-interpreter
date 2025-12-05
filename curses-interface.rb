@@ -9,6 +9,8 @@ include Curses
 
 # ------------ Functions to compute the expected answers ------------ #
 
+# These should not be hardcoded. It's not much of an application if it only works with
+# these five challenges.
 def func1(a, b)
     if a > b
         a + 1.0
